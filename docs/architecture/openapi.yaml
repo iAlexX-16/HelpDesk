@@ -2,8 +2,8 @@
 openapi: "3.1.1"
 info:
   title: "HelpDesk · API REST"
-  version: "1.0.0"
-  description: "Propuesta T3 basada en la ERS v1.0, pendiente de validación humana. API de mismo origen. Las escrituras respetan el orden de controles de §8.1. La SPA verifica el estado tras una respuesta de mutación perdida y solicita decisión explícita para repetirla."
+  version: "1.1.0"
+  description: "Propuesta T3 ajustada a la ERS v1.1, pendiente de aprobación formal. API de mismo origen. Las escrituras respetan el orden de controles de §8.1. La SPA verifica el estado tras una respuesta de mutación perdida y solicita decisión explícita para repetirla."
 servers:
   - url: "/api/v1"
     description: "Mismo origen de la aplicación."
@@ -46,7 +46,7 @@ paths:
       tags: ["Identidad"]
       operationId: "login"
       summary: "Iniciar una sesión independiente"
-      description: "Comprueba primero la prueba CSRF en el modo del navegador y luego las credenciales de una cuenta activa sin bloqueo. Con sesión vigente usa su prueba y en el acceso inicial usa HDCSRF. Un acceso rechazado usa el mismo 401 para cuentas activas, inactivas e inexistentes. La entrada ajena al contrato devuelve 422."
+      description: "Comprueba primero la prueba CSRF en el modo del navegador y luego las credenciales de una cuenta activa sin bloqueo. Con sesión vigente usa su prueba y en el acceso inicial usa HDCSRF. Un acceso rechazado usa el mismo 401 para cuentas activas, inactivas e inexistentes, incluido un identificador con U+0000 una vez superados los controles previos. La entrada ajena al contrato devuelve 422."
       x-roles: []
       x-requirements: ["RF-01", "RF-03", "RNF-01", "RNF-02"]
       x-use-cases: ["CU-01"]
@@ -958,9 +958,9 @@ components:
     TicketSubject:
       name: "subject"
       in: "query"
-      description: "Subcadena literal no vacía tras recorte, sin distinguir mayúsculas. Excluye id."
+      description: "Subcadena literal no vacía tras recorte, sin distinguir mayúsculas. Excluye id. U+0000 en el valor decodificado devuelve 422 si se alcanza la validación semántica."
       schema:
-        type: "string"
+        $ref: "#/components/schemas/OrdinaryText"
         minLength: 1
   headers:
     NoStore:
@@ -1181,7 +1181,7 @@ components:
                     type: "string"
                     enum: ["PRECONDICION_INCOMPATIBLE", "ULTIMA_CATEGORIA_ACTIVA", "CONFLICTO_CONCURRENTE"]
     InvalidData:
-      description: "Entrada semánticamente inválida."
+      description: "Entrada semánticamente inválida, incluido U+0000 en texto ordinario cuando se alcanza este control."
       headers:
         Cache-Control: { $ref: "#/components/headers/NoStore" }
         X-Request-Id: { $ref: "#/components/headers/Correlation" }
@@ -1195,7 +1195,7 @@ components:
                     type: "string"
                     const: "DATOS_INVALIDOS"
     InvalidOrDuplicate:
-      description: "Campos fuera de dominio o duplicidad en cualquier estado."
+      description: "Campos fuera de dominio, incluido U+0000 en texto ordinario, o duplicidad en cualquier estado."
       headers:
         Cache-Control: { $ref: "#/components/headers/NoStore" }
         X-Request-Id: { $ref: "#/components/headers/Correlation" }
@@ -1209,7 +1209,7 @@ components:
                     type: "string"
                     enum: ["DATOS_INVALIDOS", "DUPLICADO"]
     InvalidCategory:
-      description: "Campos fuera de dominio o categoría destino no seleccionable."
+      description: "Campos fuera de dominio, incluido U+0000 en texto ordinario, o categoría destino no seleccionable."
       headers:
         Cache-Control: { $ref: "#/components/headers/NoStore" }
         X-Request-Id: { $ref: "#/components/headers/Correlation" }
@@ -1281,25 +1281,29 @@ components:
     Priority:
       type: "string"
       enum: ["BAJA", "NORMAL", "ALTA", "CRÍTICA"]
-    DisplayName:
+    OrdinaryText:
       type: "string"
+      pattern: '^[^\u0000]*$'
+      description: "Texto ordinario. El servidor rechaza U+0000 tras decodificar y respeta la precedencia de la ERS §8.1."
+    DisplayName:
+      $ref: "#/components/schemas/OrdinaryText"
       minLength: 1
       maxLength: 120
       description: "Nombre vigente, recortado y con su grafía de presentación."
     InputName:
-      type: "string"
+      $ref: "#/components/schemas/OrdinaryText"
       description: "Nombre de 1–120 puntos de código después de recortar Unicode White_Space en los extremos."
       x-trimmed-length:
         min: 1
         max: 120
         unit: "puntos de código Unicode"
     Identifier:
-      type: "string"
+      $ref: "#/components/schemas/OrdinaryText"
       minLength: 3
       maxLength: 64
       description: "Identificador de cuenta según su grafía almacenada."
     InputIdentifier:
-      type: "string"
+      $ref: "#/components/schemas/OrdinaryText"
       description: "De 3–64 puntos de código tras recorte Unicode. Comparación por plegado Unicode sin normalización canónica."
       x-trimmed-length:
         min: 3
@@ -1309,14 +1313,14 @@ components:
       type: "string"
       minLength: 15
       maxLength: 128
-      description: "Secuencia exacta de puntos de código Unicode. Debe contener al menos un punto fuera de White_Space."
+      description: "Secuencia exacta de puntos de código Unicode, incluido U+0000. Debe contener al menos un punto fuera de White_Space y se conserva sin recorte."
       format: "password"
       writeOnly: true
     CandidatePassword:
       type: "string"
       format: "password"
       writeOnly: true
-      description: "Valor candidato exacto, sin recorte. Una credencial no verificable se rechaza genéricamente."
+      description: "Valor candidato exacto, incluido U+0000, sin recorte. Una credencial no verificable se rechaza según el flujo de acceso o cambio propio."
     AssignmentId:
       type: "string"
       pattern: "^[1-9][0-9]{0,18}$"
@@ -1384,7 +1388,7 @@ components:
       properties:
         id: { $ref: "#/components/schemas/Id" }
         text:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           minLength: 1
           maxLength: 2000
         at: { $ref: "#/components/schemas/UtcInstant" }
@@ -1398,7 +1402,7 @@ components:
       properties:
         id: { $ref: "#/components/schemas/Id" }
         text:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           minLength: 1
           maxLength: 2000
         at: { $ref: "#/components/schemas/UtcInstant" }
@@ -1409,7 +1413,7 @@ components:
       required: ["text", "author"]
       properties:
         text:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           minLength: 10
           maxLength: 2000
         author:
@@ -1421,7 +1425,7 @@ components:
       required: ["text", "at", "author"]
       properties:
         text:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           minLength: 10
           maxLength: 2000
         at: { $ref: "#/components/schemas/UtcInstant" }
@@ -1433,7 +1437,7 @@ components:
       properties:
         id: { $ref: "#/components/schemas/Id" }
         subject:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           minLength: 10
           maxLength: 120
         status: { $ref: "#/components/schemas/TicketStatus" }
@@ -1446,7 +1450,7 @@ components:
       properties:
         id: { $ref: "#/components/schemas/Id" }
         subject:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           minLength: 10
           maxLength: 120
         status: { $ref: "#/components/schemas/TicketStatus" }
@@ -1482,14 +1486,14 @@ components:
       properties:
         id: { $ref: "#/components/schemas/Id" }
         subject:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           minLength: 10
           maxLength: 120
         status: { $ref: "#/components/schemas/TicketStatus" }
         priority: { $ref: "#/components/schemas/Priority" }
         createdAt: { $ref: "#/components/schemas/UtcInstant" }
         description:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           minLength: 20
           maxLength: 5000
         category: { $ref: "#/components/schemas/CategoryRef" }
@@ -1551,7 +1555,7 @@ components:
       properties:
         id: { $ref: "#/components/schemas/Id" }
         subject:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           minLength: 10
           maxLength: 120
         status: { $ref: "#/components/schemas/TicketStatus" }
@@ -1563,7 +1567,7 @@ components:
             - { $ref: "#/components/schemas/PersonRef" }
             - type: "null"
         description:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           minLength: 20
           maxLength: 5000
         startedAt:
@@ -1797,14 +1801,14 @@ components:
       required: ["subject", "description", "categoryId", "priority"]
       properties:
         subject:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           description: "Asunto de 10–120 puntos de código después de recortar."
           x-trimmed-length:
             min: 10
             max: 120
             unit: "puntos de código Unicode"
         description:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           description: "Descripción de 20–5.000 puntos de código después de recortar."
           x-trimmed-length:
             min: 20
@@ -1818,7 +1822,7 @@ components:
       required: ["text"]
       properties:
         text:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           description: "Comentario de 1–2.000 puntos de código después de recortar."
           x-trimmed-length:
             min: 1
@@ -1836,7 +1840,7 @@ components:
       required: ["solution"]
       properties:
         solution:
-          type: "string"
+          $ref: "#/components/schemas/OrdinaryText"
           description: "Solución definitiva de 10–2.000 puntos de código después de recortar."
           x-trimmed-length:
             min: 10

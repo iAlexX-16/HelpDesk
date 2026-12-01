@@ -6,34 +6,37 @@
 - El proyecto es individual, académico y dispone de 297 horas. Ajusta la profundidad de cada producto al esfuerzo de la tarea en el plan aprobado. Usa Codex de escritorio como herramienta de desarrollo y objeto de estudio. Mantén HelpDesk libre de funcionalidades de IA.
 - Prioriza simplicidad, mantenibilidad, seguridad, coherencia, reproducibilidad y trazabilidad. Reutiliza soluciones apropiadas al alcance y justifica las dependencias y abstracciones que aporten valor.
 
-## Restricciones tecnológicas
+## Productos de referencia y fases
 
-- Backend con Java 21, Spring Boot 3, API REST, JPA, autenticación JWT, autorización RBAC y OpenAPI/Swagger. Base de datos PostgreSQL 18.
+- Al iniciar una conversación, lee estas instrucciones, revisa la rama, los cambios locales y la sincronización con GitHub, y consulta los productos de la fase.
+- Parte de la [ERS v1.0](docs/requisitos/ERS_v1.0.md), línea base aprobada y congelada. Consulta el [control de cambios](docs/requisitos/control-de-cambios.md) para confirmar la versión vigente. La [ERS v1.1](docs/requisitos/ERS_v1.1.md) y el [diseño revisado](docs/architecture/design/02-architecture.md) incorporan SC-01 y SC-02 para revisión humana.
+- Conserva los identificadores RF, RNF, RN, CU y CA. Ante una discrepancia, registra su referencia, su efecto y el cambio propuesto. Documenta y versiona la aprobación humana antes de cambiar un producto aprobado.
+- Trabaja por fases. Usa los productos aprobados y los criterios de aceptación para delimitar el trabajo. Toma la iniciativa en decisiones técnicas proporcionadas y consulta los cambios significativos de alcance, requisitos, restricciones o productos aprobados.
+
+## Tecnologías y verificación
+
+- Backend con Java 21, Spring Boot 3, API REST, JPA, autorización RBAC y OpenAPI/Swagger. Base de datos PostgreSQL 18. Aplica el modelo de identidad de la ERS vigente, que especifica sesiones opacas y revocables en servidor. Consulta [DIS-01](docs/architecture/design/02-architecture.md#discrepancias-documentadas) para el antecedente de JWT y su revisión arquitectónica.
 - Frontend con React, TypeScript, Vite, Tailwind CSS y shadcn/ui.
-- Verificación con JUnit 5 y Mockito para unitarias, JaCoCo para cobertura, Spring Boot Test para integración y pruebas de sistema de extremo a extremo. Selecciona la herramienta E2E, las versiones concretas, las dependencias y los mecanismos técnicos en la fase correspondiente y deja constancia de la elección.
-- Git y GitHub para control de versiones. Desarrolla desde la aplicación gráfica de Codex en Windows 11 y usa PowerShell y SpecStory como herramientas auxiliares.
-
-## Fases y requisitos
-
-- Al iniciar una conversación, lee estas instrucciones, revisa el estado y la sincronización de Git según la [guía del entorno](docs/entorno.md) y consulta los productos aprobados que correspondan.
-- La [ERS v1.0](ERS_v1.0.md) es la línea base aprobada. Úsala como referencia de arquitectura, diseño, implementación y verificación. Mantén sus identificadores RF, RNF, RN, CU y CA. Ante una discrepancia, registra su referencia, efecto y cambio propuesto. Conserva la línea base y aplica los cambios mediante una revisión humana aprobada, documentada y versionada.
-- Trabaja por fases. Parte de los productos aprobados y elabora los de la tarea en curso. Toma la iniciativa en decisiones técnicas proporcionadas. Consulta los cambios significativos de alcance, requisitos, restricciones o productos aprobados.
+- Verificación con JUnit 5 y Mockito para unitarias, JaCoCo para cobertura y Spring Boot Test para integración. Consulta la [estrategia de verificación del SAD](docs/architecture/design/02-architecture.md#preparación-de-la-verificación) al trabajar con el diseño revisado. La propuesta incluye Playwright para E2E y las comprobaciones de SC-01 y SC-02. Registra las versiones y dependencias adoptadas en los productos correspondientes.
+- Comprueba corrección, coherencia, trazabilidad y viabilidad antes de dar un resultado por válido. Registra las comprobaciones ejecutadas, sus resultados y lo pendiente.
 
 ## Conversaciones y trazabilidad
 
 - Dedica cada conversación a un objetivo acotado. Usa el formato `PREFIJO-001 — Nombre descriptivo`, con el prefijo confirmado de la fase y un contador correlativo de tres dígitos que arranca en `001` para cada fase. Antes de asignar un número, revisa los historiales sincronizados y las conversaciones locales, incluidas las archivadas y las pendientes de sincronizar del otro equipo.
 - Conserva el vínculo entre tarea, conversación, sesión de SpecStory, requisitos, CU, decisiones, productos y cambios. Exporta y comprueba cada conversación relevante antes de cerrar la tarea, incluidos resultados incompletos, intentos fallidos y alternativas descartadas.
-- Guarda los historiales en `.specstory/history/` mediante SpecStory. Mantén intactas las fuentes locales y sigue el procedimiento de revisión antes de publicar. Si hace falta anonimizar, conserva el original privado e identifica la copia anonimizada. La sincronización entre equipos se limita a GitHub para las copias revisadas.
+- Exporta cada sesión por UUID desde la raíz de la copia local con `specstory sync codex -s <UUID> --no-cloud-sync`. Comprueba que el Markdown de `.specstory/history/` corresponde a la conversación y contiene su resultado. Usa una copia revisada por UUID y conserva intacto el registro nativo.
+- Los historiales pueden publicarse con su redacción original cuando se autorice. Revisa antes las credenciales, los tokens y los datos privados. Añade a Git cada copia revisada por su ruta exacta con `git add -f -- <ruta>`. Sincroniza las copias revisadas entre equipos mediante GitHub.
 
-## Entregables y revisión
+## Entregables y redacción
 
 - Produce Markdown técnico intermedio junto a los productos de cada tarea. Incluye, cuando corresponda, objetivos, fuentes, actividades, análisis, solución, productos, modelos, trazabilidad, comprobaciones reales y limitaciones. Usa los productos existentes y deja la maquetación académica para la elaboración posterior de la memoria.
+- En documentos finales como `ERS.md`, `DAS.md` y `Memoria_Final`, redacta con un tono académico, técnico, descriptivo y reflexivo, utilizando construcciones impersonales y un lenguaje formal, natural y claro. Prioriza los párrafos cohesionados y evita expresiones grandilocuentes, redundancias y afirmaciones sin fundamento.
 - Desde arquitectura (T3), crea junto a los productos de cada tarea técnica su propio documento de justificación. Registra cada decisión relevante con ID, problema, restricciones y requisitos, alternativas realmente evaluadas, decisión y motivos, consecuencias, conversaciones y productos asociados, y estado.
 - Desde T3, conserva durante la tarea evidencias de objetivos, contexto e instrucciones, propuestas, calidad observada, suposiciones, errores, intervenciones, correcciones, limitaciones y resultados aceptados. Al cerrarla, incluye un apartado de análisis de las interacciones con referencias a las conversaciones. Fundamenta las conclusiones sobre prácticas, calidad y productividad en lo observado.
-- Comprueba corrección, coherencia, trazabilidad y viabilidad antes de dar un resultado por válido. Registra las comprobaciones ejecutadas, sus resultados y lo pendiente. Crea los directorios y documentos cuando la tarea los necesite.
 
 ## Git, dos equipos y repositorio público
 
+- Desarrolla desde Codex de escritorio en Windows 11 y usa PowerShell, Git y SpecStory como herramientas auxiliares. El [README](README.md) sirve de índice de los productos y evidencias del proyecto.
 - La unidad habitual de commit es una tarea completada, revisada y aprobada. En implementación, trabaja por casos de uso y asocia los commits al caso y a la conversación según las indicaciones del tutor. Incluye productos, documentación e historiales que proceda publicar. Haz commit y push únicamente con autorización explícita.
-- Conserva los cambios existentes y evita operaciones destructivas de Git. Sigue la guía para cambiar de equipo y actualizar una copia de trabajo mediante avance rápido.
+- Conserva los cambios existentes y consulta antes de ejecutar operaciones destructivas. Antes de cambiar de equipo, exporta y comprueba los historiales locales y publica el avance autorizado. En la copia de destino, consulta `git status --short --branch`, actualiza las referencias con `git fetch origin` e integra por avance rápido si la rama está por detrás y la copia está preparada. Revisa divergencias y cambios locales antes de integrar.
 - Usa rutas relativas en el proyecto, configuración versionable y gestión reproducible de dependencias. Carga las credenciales mediante variables de entorno cuando se necesiten. Mantén los secretos, los datos privados, los volcados y los historiales sin revisar fuera de los commits. Usa datos sintéticos y conserva la forma de reconstruirlos desde una copia limpia.

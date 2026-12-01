@@ -1,25 +1,25 @@
 erDiagram
     account {
         uuid id PK
-        bytea identifier
+        text identifier
         bytea identifier_key UK
-        bytea name
+        text name
         varchar role
         boolean active
         text password_hash
     }
     category {
         uuid id PK
-        bytea name
+        text name
         bytea name_key UK
         boolean active
     }
     ticket {
         uuid id PK
         uuid owner_id FK
-        bytea subject
+        text subject
         bytea subject_key
-        bytea description
+        text description
         uuid category_id FK
         bigint category_revision
         varchar priority
@@ -29,13 +29,13 @@ erDiagram
         timestamptz created_at
         timestamptz started_at "NULL en NEW"
         timestamptz closed_at "NULL en abiertos"
-        bytea solution_text "NULL en abiertos"
+        text solution_text "NULL en abiertos"
     }
     ticket_comment {
         uuid id PK
         uuid ticket_id FK
         uuid author_id FK
-        bytea body
+        text body
         timestamptz posted_at
     }
     server_session {

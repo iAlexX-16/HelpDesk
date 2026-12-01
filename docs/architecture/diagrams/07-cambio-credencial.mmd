@@ -3,6 +3,7 @@ sequenceDiagram
     actor Admin as ADMIN
     participant Svc as Entrada e identidad
     participant DB as PostgreSQL
+    Note over Svc,DB: Argon2id recibe la contraseña exacta, incluido U+0000. PostgreSQL conserva el PHC.
 
     alt Restablecimiento confirmado primero
         Admin->>Svc: Restablecer credencial de otra cuenta
