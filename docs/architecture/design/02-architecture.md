@@ -1,6 +1,6 @@
 # Arquitectura del sistema HelpDesk
 
-Propuesta T3 para revisión humana. Las vistas de estructura, ejecución y despliegue asignan los [drivers](01-drivers.md) a componentes y se completan con el [modelo de datos](03-domain-and-data.md), el [diseño de seguridad y concurrencia](04-security-and-concurrency.md), el [contrato REST](05-api.md) y el [registro de decisiones](../decisiones.md). El diseño incorpora [SC-01 y SC-02](../../requisitos/control-de-cambios.md) conforme a la [ERS v1.1](../../requisitos/ERS_v1.1.md), pendiente de aprobación formal. La [ERS v1.0](../../requisitos/ERS_v1.0.md) es la línea base aprobada.
+Propuesta T3 para revisión humana. Las vistas de estructura, ejecución y despliegue asignan los [drivers](01-drivers.md) a componentes y se completan con el [modelo de datos](03-domain-and-data.md), el [diseño de seguridad y concurrencia](04-security-and-concurrency.md), el [contrato REST](05-api.md) y el [registro de decisiones](../decisiones.md). El diseño incorpora [SC-01 y SC-02](../../requisitos/control-de-cambios.md) conforme a la [ERS v1.1](../../requisitos/ERS_v1.1.md), línea base vigente desde el 01/12/2026.
 
 ## Estilo y componentes
 

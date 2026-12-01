@@ -24,6 +24,9 @@ test-results/
 *.log
 Thumbs.db
 
+# Referencias de consulta local
+/docs/referencias/
+
 # Datos y volcados locales de PostgreSQL
 /pgdata/
 /backups/

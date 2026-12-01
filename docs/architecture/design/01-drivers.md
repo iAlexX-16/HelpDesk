@@ -1,6 +1,6 @@
 # Drivers arquitectónicos de HelpDesk
 
-Propuesta T3 para revisión humana. Fuente de la revisión [ERS v1.1, §§1–9](../../requisitos/ERS_v1.1.md), pendiente de aprobación formal. Los DA identifican factores de diseño y conservan la trazabilidad con los identificadores de la ERS.
+Propuesta T3 para revisión humana. La [ERS v1.1, §§1–9](../../requisitos/ERS_v1.1.md) es la línea base vigente. Los DA identifican factores de diseño y conservan la trazabilidad con los identificadores de la ERS.
 
 ## Alcance e interesados
 

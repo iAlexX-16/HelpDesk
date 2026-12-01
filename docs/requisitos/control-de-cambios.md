@@ -3,11 +3,13 @@
 **Fecha de la revisión:** 01/12/2026  
 **Origen:** encargo «Actualiza la ERS a v1.1», [sesión de Codex exportada con SpecStory](../../.specstory/history/ERS-01a231dd-ec5f-7621-8139-00760b178227.md).
 
+**Aprobación de la ERS v1.1.** El 01/12/2026 se confirmó la aprobación en la sesión de Codex `01a231dd-ec5f-7621-8139-00760b178227` mediante el mensaje «He revisado la ERS v1.1 y la apruebo». La aprobación comprende SC-01 y SC-02.
+
 | Producto | Estado |
 |---|---|
-| [ERS v1.0](ERS_v1.0.md) | Línea base aprobada y congelada el 30/11/2026. |
-| [ERS v1.1](ERS_v1.1.md) | Propuesta que incorpora SC-01 y SC-02. Pendiente de revisión humana y aprobación formal. |
-| [SAD](../architecture/design/02-architecture.md) y [decisiones T3](../architecture/decisiones.md) | Propuesta de arquitectura sincronizada con la ERS v1.1 para revisión. |
+| [ERS v1.0](ERS_v1.0.md) | Línea base histórica, aprobada y congelada el 30/11/2026. |
+| [ERS v1.1](ERS_v1.1.md) | Línea base vigente, aprobada y congelada el 01/12/2026. |
+| [SAD](../architecture/design/02-architecture.md) y [decisiones T3](../architecture/decisiones.md) | Propuesta de arquitectura basada en la ERS v1.1 y pendiente de aprobación arquitectónica. |
 
 ## SC-01. Estrategia de verificación de usabilidad
 
@@ -45,7 +47,6 @@ El servidor rechaza el valor antes de compararlo, buscarlo o persistirlo. Se con
 
 ## Cuestiones pendientes
 
-- Confirmar la revisión de la ERS v1.1 y registrar su eventual aprobación. El SAD permanece en revisión.
 - El repositorio contiene el contrato, modelos y estrategia. La implementación, las migraciones versionadas, la integración del contrato HTTP y los recorridos de aceptación quedan para las fases correspondientes. La guía de una eventual conversión de datos binarios figura en el modelo relacional.
 - DIS-01 registra la indicación inicial de usar JWT. Las instrucciones remiten al modelo de sesión de la ERS aprobada y la propuesta arquitectónica sigue pendiente de revisión. [Discrepancias del SAD](../architecture/design/02-architecture.md#discrepancias-documentadas)
 - El bootstrap de demostración usa la variable de entorno de credencial inicial. Ese canal de Windows no puede transportar U+0000. En las operaciones de credenciales de la API se aplica el dominio completo, incluido el cambio de contraseña de la cuenta inicial. [Bloque de entorno de Windows](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw#parameters)

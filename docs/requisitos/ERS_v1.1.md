@@ -6,16 +6,16 @@ lang: es-ES
 ---
 
 **Versión:** 1.1 · **Fecha:** 01/12/2026  
-**Estado:** Propuesta pendiente de revisión y aprobación formal.
+**Estado:** Aprobada y congelada. Línea base vigente desde el 01/12/2026.
 
 ## 0. Control documental
 
-| Versión | Descripción                        | Estado                             |
-| ------- | ---------------------------------- | ---------------------------------- |
-| 1.0 | [Especificación inicial de HelpDesk](ERS_v1.0.md) | Aprobada y congelada el 30/11/2026 |
-| 1.1 | [SC-01 y SC-02](control-de-cambios.md), revisión del método de usabilidad y del dominio textual | Pendiente de revisión y aprobación formal |
+| Versión | Descripción | Estado |
+|---|---|---|
+| 1.0 | [Especificación inicial de HelpDesk](ERS_v1.0.md) | Aprobada y congelada el 30/11/2026. Línea base histórica. |
+| 1.1 | [SC-01 y SC-02](control-de-cambios.md), revisión del método de usabilidad y del dominio textual | Aprobada y congelada el 01/12/2026. Línea base vigente. |
 
-**Convenciones.** Las siglas se definen en el glosario (§10). Incidencia y ticket son equivalentes. La versión 1.0 conserva su condición de línea base aprobada. La entrada en vigor de esta revisión y cualquier modificación posterior requieren aprobación documentada.
+**Convenciones.** Las siglas se definen en el glosario (§10). Incidencia y ticket son equivalentes. La versión 1.1 constituye la línea base vigente de HelpDesk. Cualquier modificación posterior requiere aprobación documentada.
 
 **Atributos de los requisitos.** Cada RF y RNF tiene identificador estable, nombre, enunciado obligatorio y estado consignado en el control documental. Su origen y justificación figuran en §9.2.1; los criterios y métodos de verificación, en §9.2. Los subrequisitos desarrollan obligaciones del requisito padre. Son vinculantes los enunciados normativos, sus condiciones, prohibiciones y referencias; los párrafos de contexto son descriptivos. La prioridad de una incidencia no indica la importancia de un requisito.
 

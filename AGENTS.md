@@ -9,7 +9,7 @@
 ## Productos de referencia y fases
 
 - Al iniciar una conversación, lee estas instrucciones, revisa la rama, los cambios locales y la sincronización con GitHub, y consulta los productos de la fase.
-- Parte de la [ERS v1.0](docs/requisitos/ERS_v1.0.md), línea base aprobada y congelada. Consulta el [control de cambios](docs/requisitos/control-de-cambios.md) para confirmar la versión vigente. La [ERS v1.1](docs/requisitos/ERS_v1.1.md) y el [diseño revisado](docs/architecture/design/02-architecture.md) incorporan SC-01 y SC-02 para revisión humana.
+- Parte de la [ERS v1.1](docs/requisitos/ERS_v1.1.md), línea base vigente desde el 01/12/2026. La [ERS v1.0](docs/requisitos/ERS_v1.0.md) se conserva como línea base histórica y congelada. Consulta el [control de cambios](docs/requisitos/control-de-cambios.md) para verificar las aprobaciones.
 - Conserva los identificadores RF, RNF, RN, CU y CA. Ante una discrepancia, registra su referencia, su efecto y el cambio propuesto. Documenta y versiona la aprobación humana antes de cambiar un producto aprobado.
 - Trabaja por fases. Usa los productos aprobados y los criterios de aceptación para delimitar el trabajo. Toma la iniciativa en decisiones técnicas proporcionadas y consulta los cambios significativos de alcance, requisitos, restricciones o productos aprobados.
 
@@ -38,5 +38,6 @@
 
 - Desarrolla desde Codex de escritorio en Windows 11 y usa PowerShell, Git y SpecStory como herramientas auxiliares. El [README](README.md) sirve de índice de los productos y evidencias del proyecto.
 - La unidad habitual de commit es una tarea completada, revisada y aprobada. En implementación, trabaja por casos de uso y asocia los commits al caso y a la conversación según las indicaciones del tutor. Incluye productos, documentación e historiales que proceda publicar. Haz commit y push únicamente con autorización explícita.
+- Nunca subas a GitHub la carpeta `docs/referencias/` ni su contenido. Mantén sus archivos en local y excluye sus rutas de los commits que se publiquen, incluidos los cambios en archivos que Git ya siga.
 - Conserva los cambios existentes y consulta antes de ejecutar operaciones destructivas. Antes de cambiar de equipo, exporta y comprueba los historiales locales y publica el avance autorizado. En la copia de destino, consulta `git status --short --branch`, actualiza las referencias con `git fetch origin` e integra por avance rápido si la rama está por detrás y la copia está preparada. Revisa divergencias y cambios locales antes de integrar.
 - Usa rutas relativas en el proyecto, configuración versionable y gestión reproducible de dependencias. Carga las credenciales mediante variables de entorno cuando se necesiten. Mantén los secretos, los datos privados, los volcados y los historiales sin revisar fuera de los commits. Usa datos sintéticos y conserva la forma de reconstruirlos desde una copia limpia.

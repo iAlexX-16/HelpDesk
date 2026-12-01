@@ -3,7 +3,7 @@ openapi: "3.1.1"
 info:
   title: "HelpDesk · API REST"
   version: "1.1.0"
-  description: "Propuesta T3 ajustada a la ERS v1.1, pendiente de aprobación formal. API de mismo origen. Las escrituras respetan el orden de controles de §8.1. La SPA verifica el estado tras una respuesta de mutación perdida y solicita decisión explícita para repetirla."
+  description: "Propuesta T3 para revisión arquitectónica basada en la ERS v1.1 aprobada. API de mismo origen. Las escrituras respetan el orden de controles de §8.1. La SPA verifica el estado tras una respuesta de mutación perdida y solicita decisión explícita para repetirla."
 servers:
   - url: "/api/v1"
     description: "Mismo origen de la aplicación."

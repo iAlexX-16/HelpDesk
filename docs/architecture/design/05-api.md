@@ -1,6 +1,6 @@
 # Contrato REST de HelpDesk
 
-Propuesta T3 para revisión humana. El [OpenAPI 3.1.1](../openapi.yaml) contiene el contrato detallado de la API. Referencias [ERS v1.1, §§3, 4 y 8](../../requisitos/ERS_v1.1.md), pendiente de aprobación formal, [datos](03-domain-and-data.md) y [seguridad y concurrencia](04-security-and-concurrency.md).
+Propuesta T3 para revisión humana. El [OpenAPI 3.1.1](../openapi.yaml) contiene el contrato detallado de la API. El contrato se basa en la [ERS v1.1, §§3, 4 y 8](../../requisitos/ERS_v1.1.md), línea base vigente. Véanse el [modelo de datos](03-domain-and-data.md) y el [diseño de seguridad y concurrencia](04-security-and-concurrency.md).
 
 ## Convenciones
 

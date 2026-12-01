@@ -6,14 +6,14 @@ La aplicación es el producto del TFG «Desarrollo de un sistema software usando
 
 ## Estado del proyecto
 
-La ERS v1.0 es la línea base aprobada y congelada. La ERS v1.1 propone revisar la estrategia de evaluación de usabilidad (SC-01) y restringir el carácter U+0000 en los campos textuales ordinarios (SC-02). La propuesta de arquitectura incorpora ambos cambios y documenta el diseño, el contrato de la API y la estrategia de verificación. La ERS v1.1 y la arquitectura están pendientes de revisión y aprobación. La implementación y las pruebas sobre la aplicación corresponden a las fases siguientes.
+La ERS v1.1 es la línea base vigente desde el 1 de diciembre de 2026. Incorpora la revisión de la estrategia de evaluación de usabilidad (SC-01) y la restricción de U+0000 en los campos textuales ordinarios (SC-02). La v1.0 se conserva como línea base histórica. La propuesta de arquitectura se ajusta a la v1.1 y sigue pendiente de aprobación. La implementación y las pruebas sobre la aplicación corresponden a las fases siguientes.
 
 ## Documentación
 
 ### Requisitos
 
-- [ERS v1.0](docs/requisitos/ERS_v1.0.md)
-- [ERS v1.1](docs/requisitos/ERS_v1.1.md)
+- [ERS v1.1 aprobada y vigente](docs/requisitos/ERS_v1.1.md)
+- [ERS v1.0, línea base histórica](docs/requisitos/ERS_v1.0.md)
 - [Control de cambios y comprobaciones de la revisión](docs/requisitos/control-de-cambios.md)
 
 ### Arquitectura y diseño
@@ -29,6 +29,5 @@ La ERS v1.0 es la línea base aprobada y congelada. La ERS v1.1 propone revisar 
 ### Evidencias y referencias del TFG
 
 - [Historiales de conversaciones exportadas con SpecStory](.specstory/history/)
-- [Plantilla de memoria del TFG de la ETSI Informáticos](docs/referencias/plantilla-tfg-etsiinf.docx)
-- [Guía de citas IEEE](docs/referencias/ieee-citation-reference.pdf)
+- Material de consulta local en `docs/referencias/`.
 - [Instrucciones permanentes para Codex](AGENTS.md)

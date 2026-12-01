@@ -2,7 +2,7 @@
 
 Tarea T3. Estado común a DEC-01–DEC-12: propuesta pendiente de validación humana. Conversación «Diseñar arquitectura de HelpDesk», sesión SpecStory `01a22e5a-d1aa-7990-bd69-39a5d2a4e138`. Los enlaces de cada fila identifican el producto que concreta la decisión. La revisión de DEC-05 y DEC-12 aplica [SC-01 y SC-02](../requisitos/control-de-cambios.md).
 
-La [ERS v1.1, §§1.1, 2.3–2.4 y 7](../requisitos/ERS_v1.1.md), pendiente de aprobación formal, sirve de referencia en esta propuesta para el alcance académico, la pila principal, las sesiones persistentes, los roles, Argon2id y las herramientas base de verificación. Las siguientes elecciones concretan mecanismos y organización dentro de esas restricciones. Las discrepancias de documentos de partida se registran en la [revisión](design/02-architecture.md).
+La [ERS v1.1, §§1.1, 2.3–2.4 y 7](../requisitos/ERS_v1.1.md), línea base vigente, sirve de referencia en esta propuesta para el alcance académico, la pila principal, las sesiones persistentes, los roles, Argon2id y las herramientas base de verificación. Las siguientes elecciones concretan mecanismos y organización dentro de esas restricciones. Las discrepancias de documentos de partida se registran en la [revisión](design/02-architecture.md).
 
 | ID | Aspecto | Alternativas consideradas | Decisión adoptada y justificación | Consecuencia y producto | Requisitos relacionados |
 |---|---|---|---|---|---|
