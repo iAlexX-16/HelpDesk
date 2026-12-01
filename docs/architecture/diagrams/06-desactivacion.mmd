@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor Admin as ADMIN
+    actor Agent as AGENT
+    participant Svc as Entrada y servicios de aplicación
+    participant DB as PostgreSQL
+
+    alt Primero se confirma la desactivación
+        Admin->>Svc: Desactivar cuenta de AGENT
+        Svc->>DB: Exclusivo, sesión ADMIN y origen compatible
+        Svc->>DB: Desactivar, revocar sesiones, liberar abiertos y auditar
+        DB-->>Svc: COMMIT y liberación del guardián
+        Svc-->>Admin: 200 con la cuenta desactivada
+        Agent->>Svc: Asumir o cerrar con cookie anterior
+        Svc->>DB: Exclusivo y comprobación de sesión
+        Svc-->>Agent: 401 por sesión revocada
+    else Primero se confirma la operación protegida
+        Agent->>Svc: Asumir o cerrar con observación
+        Svc->>DB: Exclusivo, sesión vigente y precondiciones
+        Svc->>DB: Confirmar asignación o cierre
+        DB-->>Svc: COMMIT y liberación del guardián
+        Svc-->>Agent: 200 con el resultado autorizado
+        Admin->>Svc: Desactivar cuenta de AGENT
+        Svc->>DB: Exclusivo, desactivar y revocar
+        Svc->>DB: Liberar abiertos, conservar referencias CLOSED y auditar
+        DB-->>Svc: COMMIT
+        Svc-->>Admin: 200 con la cuenta desactivada
+    end

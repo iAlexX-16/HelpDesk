@@ -1,0 +1,36 @@
+# Credenciales y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+.pgpass
+pgpass.conf
+/.codex/auth.json
+/.codex/history.jsonl
+/.codex/sessions/
+/.codex/archived_sessions/
+
+# Herramientas locales, dependencias y resultados generados
+/.tools/
+target/
+node_modules/
+dist/
+coverage/
+test-results/
+*.log
+Thumbs.db
+
+# Datos y volcados locales de PostgreSQL
+/pgdata/
+/backups/
+*.dump
+
+# Configuración compartida de SpecStory. Añadir cada historial revisado con git add -f.
+/.specstory/*
+!/.specstory/cli/
+/.specstory/cli/*
+!/.specstory/cli/config.toml

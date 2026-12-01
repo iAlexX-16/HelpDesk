@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor A as Agente A
+    actor B as Agente B
+    participant API as Entrada API
+    participant DB as PostgreSQL
+
+    A->>API: GET detalle técnico asignado a A
+    API->>DB: Transacción compartida y sesión vigente
+    DB-->>API: IN_PROGRESS, A, revisión 1
+    API-->>A: 200 con observación firmada para A
+
+    A->>API: Liberar con observación de revisión 1
+    API->>DB: Exclusivo, sesión y revisión actuales
+    API->>DB: Quitar responsable y avanzar revisión a 2
+    DB-->>API: COMMIT
+    API-->>A: 200 con observación de ticket libre
+    A->>API: Asumir con observación de revisión 2
+    API->>DB: Exclusivo, sesión y revisión actuales
+    API->>DB: Asignar a A y avanzar revisión a 3
+    DB-->>API: COMMIT
+    API-->>A: 200 con la nueva asignación
+
+    A->>API: Cerrar con observación antigua de revisión 1
+    API->>DB: Exclusivo, sesión vigente, A y revisión 3
+    API-->>A: 409 por asignación observada incompatible
+    B->>API: Cerrar la asignación ajena sin intención propia verificable
+    API->>DB: Exclusivo, sesión vigente y responsable A
+    API-->>B: 403 por permiso sobre el recurso

@@ -1,0 +1,74 @@
+erDiagram
+    account {
+        uuid id PK
+        bytea identifier
+        bytea identifier_key UK
+        bytea name
+        varchar role
+        boolean active
+        text password_hash
+    }
+    category {
+        uuid id PK
+        bytea name
+        bytea name_key UK
+        boolean active
+    }
+    ticket {
+        uuid id PK
+        uuid owner_id FK
+        bytea subject
+        bytea subject_key
+        bytea description
+        uuid category_id FK
+        bigint category_revision
+        varchar priority
+        varchar status
+        uuid responsible_id FK "NULL cuando está libre"
+        bigint assignment_revision
+        timestamptz created_at
+        timestamptz started_at "NULL en NEW"
+        timestamptz closed_at "NULL en abiertos"
+        bytea solution_text "NULL en abiertos"
+    }
+    ticket_comment {
+        uuid id PK
+        uuid ticket_id FK
+        uuid author_id FK
+        bytea body
+        timestamptz posted_at
+    }
+    server_session {
+        bytea token_hash PK
+        uuid account_id FK
+        timestamptz created_at
+        timestamptz revoked_at "NULL si vigente"
+        bytea csrf_token "NULL si revocada"
+    }
+    access_throttle {
+        bytea identifier_key PK
+        timestamptz_array failure_times
+        timestamptz blocked_until "NULL si libre"
+    }
+    operational_event {
+        uuid id PK
+        timestamptz occurred_at
+        varchar event_type
+        varchar outcome
+        varchar operation
+        uuid actor_id FK "NULL si desconocido"
+        uuid correlation_id
+        uuid target_account_id FK "NULL si no aplica"
+        uuid target_category_id FK "NULL si no aplica"
+        json old_value "NULL si no aplica"
+        json new_value "NULL si no aplica"
+    }
+    account ||..o{ ticket : solicita
+    account |o..o{ ticket : responde
+    category ||..o{ ticket : clasifica
+    ticket ||..o{ ticket_comment : contiene
+    account ||..o{ ticket_comment : escribe
+    account ||..o{ server_session : posee
+    account |o..o{ operational_event : actúa
+    account |o..o{ operational_event : cuenta_afectada
+    category |o..o{ operational_event : categoría_afectada

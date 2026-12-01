@@ -1,0 +1,91 @@
+classDiagram
+    direction LR
+
+    class Cuenta {
+        UUID id
+        String identificador
+        String nombre
+        Rol rol
+        boolean activa
+        String derivacionPHC
+    }
+    class Categoria {
+        UUID id
+        String nombre
+        boolean activa
+    }
+    class Incidencia {
+        UUID id
+        String asunto
+        String descripcion
+        Prioridad prioridad
+        Estado estado
+        Instant creacion
+        Instant primerInicio
+        Instant cierre
+        long revisionCategoria
+        long revisionAsignacion
+    }
+    class Comentario {
+        UUID id
+        String texto
+        Instant instante
+    }
+    class SolucionDefinitiva {
+        String texto
+        Instant instanteIgualACierre
+    }
+    class Sesion {
+        bytes32 huella
+        Instant creacion
+        Instant revocacion
+        bytes32 pruebaCsrf
+    }
+    class LimitacionAcceso {
+        bytes claveIdentificador
+        InstantArray fallosRecientes
+        Instant finBloqueo
+    }
+    class RegistroOperativo {
+        UUID id
+        Instant instante
+        TipoEvento tipo
+        Resultado resultado
+        String operacion
+        UUID correlacion
+        JSON valoresPermitidos
+    }
+    class Rol {
+        <<enumeration>>
+        USER
+        AGENT
+        ADMIN
+    }
+    class Estado {
+        <<enumeration>>
+        NEW
+        IN_PROGRESS
+        CLOSED
+    }
+    class Prioridad {
+        <<enumeration>>
+        BAJA
+        NORMAL
+        ALTA
+        CRÍTICA
+    }
+
+    Cuenta "1" <-- "0..*" Incidencia : solicitante USER
+    Cuenta "0..1" <-- "0..*" Incidencia : responsable AGENT
+    Categoria "1" <-- "0..*" Incidencia : categoría vigente
+    Incidencia "1" *-- "0..*" Comentario : conversación
+    Cuenta "1" <-- "0..*" Comentario : autor
+    Incidencia "1" *-- "0..1" SolucionDefinitiva : al cerrar
+    SolucionDefinitiva ..> Cuenta : autor es responsable final
+    Cuenta "1" <-- "0..*" Sesion : titular
+    Cuenta "0..1" <-- "0..*" RegistroOperativo : actor
+    Cuenta "0..1" <-- "0..*" RegistroOperativo : cuenta afectada
+    Categoria "0..1" <-- "0..*" RegistroOperativo : categoría afectada
+    Cuenta ..> Rol
+    Incidencia ..> Estado
+    Incidencia ..> Prioridad

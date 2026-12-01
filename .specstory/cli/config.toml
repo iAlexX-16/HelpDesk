@@ -1,0 +1,19 @@
+[local_sync]
+enabled = true
+output_dir = ".specstory/history"
+local_time_zone = false
+
+[cloud_sync]
+enabled = false
+
+[analytics]
+enabled = false
+
+[version_check]
+enabled = false
+
+[telemetry]
+prompts = false
+
+[redaction]
+enabled = true

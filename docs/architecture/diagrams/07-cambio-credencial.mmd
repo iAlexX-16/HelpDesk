@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor User as Titular
+    actor Admin as ADMIN
+    participant Svc as Entrada e identidad
+    participant DB as PostgreSQL
+
+    alt Restablecimiento confirmado primero
+        Admin->>Svc: Restablecer credencial de otra cuenta
+        Svc->>DB: Exclusivo, validar ADMIN y cuenta objetivo
+        Svc->>DB: Derivación nueva, revocación global y auditoría
+        DB-->>Svc: COMMIT
+        Svc-->>Admin: 204
+        User->>Svc: Cambiar contraseña con cookie anterior
+        Svc->>DB: Exclusivo y comprobación de sesión
+        Svc-->>User: 401 por sesión revocada
+    else Cambio propio se evalúa primero
+        User->>Svc: Presentar actual y nueva
+        Svc->>DB: Exclusivo, sesión vigente y limitación compartida
+        alt Actual correcta y nueva válida y distinta
+            Svc->>DB: Limpiar contador, escribir derivación, revocar y auditar
+            DB-->>Svc: COMMIT
+            Svc-->>User: 204 y retirada de cookie
+            Note over Admin,DB: El ADMIN con sesión independiente puede restablecer después
+        else Actual incorrecta con acceso evaluable
+            Svc->>DB: Confirmar fallo, posible bloqueo y evento
+            Svc-->>User: 422 de credencial actual
+        else Actual correcta y nueva inválida
+            Svc->>DB: Confirmar solo limpieza de contador y evento
+            Svc-->>User: 422 de datos
+        end
+    end
