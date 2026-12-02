@@ -1,6 +1,6 @@
 # Modelo de dominio y persistencia
 
-Material de diseño del DAS v1.1, aprobado y congelado mediante SC-03. El modelo realiza la [ERS v1.2, §§3, 5 y 8](../../../requisitos/ERS_v1.2.md). [Dominio](../diagrams/03-dominio.mmd) · [Entidad-relación](../diagrams/04-entidad-relacion.mmd) · [Ciclo de vida](../diagrams/08-ciclo-de-vida.mmd)
+Material de diseño del DAS v1.1, aprobado y congelado mediante SC-03. El modelo realiza la [ERS v1.2, §§3, 5 y 8](../../../requisitos/ERS_v1.2.md). [Dominio](../diagramas/03-dominio.mmd) · [Entidad-relación](../diagramas/04-entidad-relacion.mmd) · [Ciclo de vida](../diagramas/08-ciclo-de-vida.mmd)
 
 ## Entidades y relaciones
 
@@ -24,7 +24,7 @@ La solución se integra en la incidencia. El cierre fija su texto, la fecha y el
 | Fechas (RN-07) | La aplicación fija los instantes y los conserva en UTC. El contrato devuelve fechas ISO 8601 en UTC con sufijo Z. |
 | Historial funcional (RF-20, RNF-06, RNF-07) | Se conserva en las cuatro entidades. Los registros técnicos se emiten mediante logging fuera del modelo relacional. |
 
-Las entidades se modifican por servicios autorizados. Se aplican restricciones de esquema para los datos obligatorios, valores enumerados, referencias y combinaciones de campos que puedan comprobarse en una fila. Los mínimos, el rol del responsable, el estado activo, la inmutabilidad y las operaciones entre entidades se comprueban con reglas de servicio. [Consistencia transaccional](04-security-and-concurrency.md#consistencia-transaccional)
+Las entidades se modifican por servicios autorizados. Se aplican restricciones de esquema para los datos obligatorios, valores enumerados, referencias y combinaciones de campos que puedan comprobarse en una fila. Los mínimos, el rol del responsable, el estado activo, la inmutabilidad y las operaciones entre entidades se comprueban con reglas de servicio. [Consistencia transaccional](04-seguridad-y-concurrencia.md#consistencia-transaccional)
 
 ## Convenciones de texto e instantes
 
@@ -36,4 +36,4 @@ Los DTO y controles de formulario aplican los límites de la ERS en puntos de c�
 
 Flyway aplica las migraciones a la base de datos. JPA mapea las cuatro entidades y comprueba la versión de cada incidencia al actualizarla. El repositorio consulta y devuelve los datos requeridos por los DTO de cada rol. Se priorizan repositorios y consultas JPA. Una consulta SQL específica se justifica al implementarla si facilita una restricción o consulta que JPA no expresa con claridad. Las migraciones fijarán nombres físicos, tipos e índices según las garantías y las consultas medidas.
 
-La base de una demostración limpia se inicializa con ADMIN y las cuatro categorías de RF-06 a partir de una credencial externa. Las cargas sintéticas se preparan aparte y pueden repetirse con el procedimiento documentado. La revisión parte de un repositorio documental. Las fases de implementación definirán el esquema inicial y su primera migración. [Reproducción](02-architecture.md#ejecución-configuración-y-reproducción)
+La base de una demostración limpia se inicializa con ADMIN y las cuatro categorías de RF-06 a partir de una credencial externa. Las cargas sintéticas se preparan aparte y pueden repetirse con el procedimiento documentado. La revisión parte de un repositorio documental. Las fases de implementación definirán el esquema inicial y su primera migración. [Reproducción](02-arquitectura.md#ejecución-configuración-y-reproducción)

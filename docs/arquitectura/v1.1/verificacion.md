@@ -1,6 +1,6 @@
 # Preparación de la verificación de HelpDesk
 
-Procedimiento para verificar la ERS v1.2 y el DAS v1.1, vigentes desde el 02/12/2026 mediante SC-03. La [matriz de la ERS](../../requisitos/ERS_v1.2.md#92-matriz-de-trazabilidad-y-métodos) identifica los criterios. La ejecución y sus resultados corresponden a la fase de verificación del producto. [Matriz arquitectónica](design/02-architecture.md#matriz-de-trazabilidad)
+Procedimiento para verificar la ERS v1.2 y el DAS v1.1, vigentes desde el 02/12/2026 mediante SC-03. La [matriz de la ERS](../../requisitos/ERS_v1.2.md#92-matriz-de-trazabilidad-y-métodos) identifica los criterios. La ejecución y sus resultados corresponden a la fase de verificación del producto. [Matriz arquitectónica](diseno/02-arquitectura.md#matriz-de-trazabilidad)
 
 ## Niveles y evidencias
 

@@ -1,6 +1,6 @@
 # Drivers arquitectónicos de HelpDesk
 
-Parte de la línea base arquitectónica aprobada y congelada. La [ERS v1.1, §§1–9](../../requisitos/ERS_v1.1.md) es la línea base vigente. Los DA identifican factores de diseño y conservan la trazabilidad con los identificadores de la ERS. [DAS v1.0](../DAS.md)
+Parte de la línea base arquitectónica aprobada y congelada. La [ERS v1.1, §§1–9](../../../requisitos/ERS_v1.1.md) es la línea base vigente. Los DA identifican factores de diseño y conservan la trazabilidad con los identificadores de la ERS. [DAS v1.0](../DAS.md)
 
 ## Alcance e interesados
 
@@ -34,9 +34,9 @@ Las vistas de estructura, ejecución, datos y contrato responden a estas preocup
 
 ## Restricciones de plataforma y condicionantes del proyecto
 
-La ERS fija Java 21, Spring Boot 3, Spring Security, JPA, RBAC y REST con OpenAPI/Swagger. PostgreSQL 18 conserva negocio y sesiones. El frontend usa React, TypeScript, Vite, Tailwind CSS y shadcn/ui. JUnit 5, Mockito, JaCoCo y Spring Boot Test son herramientas de verificación establecidas. El diseño elige sus versiones y completa la estrategia E2E. [ERS, §§2.3–2.4](../../requisitos/ERS_v1.1.md#23-restricciones-tecnológicas)
+La ERS fija Java 21, Spring Boot 3, Spring Security, JPA, RBAC y REST con OpenAPI/Swagger. PostgreSQL 18 conserva negocio y sesiones. El frontend usa React, TypeScript, Vite, Tailwind CSS y shadcn/ui. JUnit 5, Mockito, JaCoCo y Spring Boot Test son herramientas de verificación establecidas. El diseño elige sus versiones y completa la estrategia E2E. [ERS, §§2.3–2.4](../../../requisitos/ERS_v1.1.md#23-restricciones-tecnológicas)
 
-**DA-09.** Una organización, una cola y una demostración académica local con datos sintéticos. El TFG es individual y se desarrolla en Windows con Codex y Git. Se exige reconstruir el entorno desde una copia limpia y usar HTTPS durante la demostración y evaluación. El diseño deriva un monolito modular, un JAR con SPA integrada y PostgreSQL nativo. Las versiones fijadas y el procedimiento de arranque y evaluación se documentan en DEC-01, DEC-11 y DEC-12. Trazabilidad a §§1.1, 8.3 y 9.3, RF-06, RF-20, RNF-02, RNF-06, RNF-12, CA-14 y CA-22. [Despliegue](02-architecture.md#ejecución-configuración-y-reproducción) · [Instrucciones permanentes](../../../AGENTS.md)
+**DA-09.** Una organización, una cola y una demostración académica local con datos sintéticos. El TFG es individual y se desarrolla en Windows con Codex y Git. Se exige reconstruir el entorno desde una copia limpia y usar HTTPS durante la demostración y evaluación. El diseño deriva un monolito modular, un JAR con SPA integrada y PostgreSQL nativo. Las versiones fijadas y el procedimiento de arranque y evaluación se documentan en DEC-01, DEC-11 y DEC-12. Trazabilidad a §§1.1, 8.3 y 9.3, RF-06, RF-20, RNF-02, RNF-06, RNF-12, CA-14 y CA-22. [Despliegue](02-arquitectura.md#ejecución-configuración-y-reproducción) · [Instrucciones permanentes](../../../../AGENTS.md)
 
 ## Escenarios que guían las decisiones
 
@@ -56,4 +56,4 @@ La ERS fija Java 21, Spring Boot 3, Spring Security, JPA, RBAC y REST con OpenAP
 
 ## Aspectos asignados al diseño
 
-La ERS delega la estructura de componentes y capas, la persistencia física, las versiones menores y dependencias, el mecanismo de sesión y CSRF, la confirmación concurrente, la representación de la observación, las rutas y formatos JSON, la valoración de idempotencia, la configuración, el despliegue y la asignación de requisitos a componentes. La navegación y la configuración de los instrumentos de verificación se concretan a partir de los recorridos y criterios establecidos. Véanse [§§2.1, 2.3–2.4, 3.3, 7 y 8 de la ERS](../../requisitos/ERS_v1.1.md) y el [registro de decisiones](../decisiones.md).
+La ERS delega la estructura de componentes y capas, la persistencia física, las versiones menores y dependencias, el mecanismo de sesión y CSRF, la confirmación concurrente, la representación de la observación, las rutas y formatos JSON, la valoración de idempotencia, la configuración, el despliegue y la asignación de requisitos a componentes. La navegación y la configuración de los instrumentos de verificación se concretan a partir de los recorridos y criterios establecidos. Véanse [§§2.1, 2.3–2.4, 3.3, 7 y 8 de la ERS](../../../requisitos/ERS_v1.1.md) y el [registro de decisiones](../decisiones.md).

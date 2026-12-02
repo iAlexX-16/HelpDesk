@@ -1,6 +1,6 @@
 # Seguridad y concurrencia
 
-Material de diseño del DAS v1.1, aprobado y congelado mediante SC-03. Se aplican la [ERS v1.2, §§3, 5, 7 y 8](../../../requisitos/ERS_v1.2.md) y DEC-03 a DEC-09. [Dominio](03-domain-and-data.md) · [Contrato](05-api.md)
+Material de diseño del DAS v1.1, aprobado y congelado mediante SC-03. Se aplican la [ERS v1.2, §§3, 5, 7 y 8](../../../requisitos/ERS_v1.2.md) y DEC-03 a DEC-09. [Dominio](03-dominio-y-datos.md) · [Contrato](05-api.md)
 
 ## Sesiones, autenticación y CSRF
 
@@ -43,4 +43,4 @@ Los servicios de escritura delimitan cada operación de negocio con `@Transactio
 
 Al desactivar un AGENT, una actualización concurrente incompatible puede provocar rollback de toda la desactivación. Se comunica el conflicto y se puede repetir tras consultar. Si se reintenta, se comprueba de nuevo el estado del recurso. Los bloqueos de cuenta o destino se adquieren antes de escribir en incidencias. Las operaciones de lectura y la derivación de contraseñas quedan fuera de la serialización local. El alcance del diseño es una sola instancia con escrituras de negocio a través de sus servicios.
 
-Un conflicto de versión, de estado o de unicidad se comunica como 409. Un actor que carece de permiso sobre un recurso visible recibe 403 cuando ese control determina el rechazo. Un conflicto carece de efectos parciales. Se verifica la versión en la transacción y se comunica el resultado tras su confirmación. [Asunción concurrente](../diagrams/05-asuncion-concurrente.mmd) · [Desactivación](../diagrams/06-desactivacion.mmd) · [Contrato REST](05-api.md)
+Un conflicto de versión, de estado o de unicidad se comunica como 409. Un actor que carece de permiso sobre un recurso visible recibe 403 cuando ese control determina el rechazo. Un conflicto carece de efectos parciales. Se verifica la versión en la transacción y se comunica el resultado tras su confirmación. [Asunción concurrente](../diagramas/05-asuncion-concurrente.mmd) · [Desactivación](../diagramas/06-desactivacion.mmd) · [Contrato REST](05-api.md)

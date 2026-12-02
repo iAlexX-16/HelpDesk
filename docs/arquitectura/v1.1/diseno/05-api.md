@@ -5,8 +5,8 @@ Material de diseño del DAS v1.1, aprobado y congelado mediante SC-03. El contra
 ## Convenciones
 
 - API REST de mismo origen. Las entradas de negocio con cuerpo se reciben como JSON UTF-8. Los DTO aceptan únicamente los campos de su contrato. Se mantienen los UUID, las fechas UTC con sufijo Z, los arrays vacíos en listados y los campos de detalle que pueden tener valor nulo.
-- `GET /csrf` es accesible antes de autenticar y puede abrir una sesión HTTP anónima. La SPA envía el token de Spring Security en `X-CSRF-TOKEN` con las mutaciones, incluido `POST /session`. Se utiliza `JSESSIONID` para el estado de sesión. El servidor renueva el ID al autenticar y la SPA obtiene otro token tras entrar o salir. Las respuestas de API emplean `Cache-Control: no-store`. [Seguridad y CSRF](04-security-and-concurrency.md#sesiones-autenticación-y-csrf)
-- Las convenciones de texto, longitudes y comparación se precisan en el modelo de datos. [Texto e instantes](03-domain-and-data.md#convenciones-de-texto-e-instantes)
+- `GET /csrf` es accesible antes de autenticar y puede abrir una sesión HTTP anónima. La SPA envía el token de Spring Security en `X-CSRF-TOKEN` con las mutaciones, incluido `POST /session`. Se utiliza `JSESSIONID` para el estado de sesión. El servidor renueva el ID al autenticar y la SPA obtiene otro token tras entrar o salir. Las respuestas de API emplean `Cache-Control: no-store`. [Seguridad y CSRF](04-seguridad-y-concurrencia.md#sesiones-autenticación-y-csrf)
+- Las convenciones de texto, longitudes y comparación se precisan en el modelo de datos. [Texto e instantes](03-dominio-y-datos.md#convenciones-de-texto-e-instantes)
 
 ## Recursos y visibilidad
 
@@ -24,7 +24,7 @@ La cola combina por AND los filtros de estado, prioridad y asignación. La asign
 
 El detalle técnico devuelve `version` como entero. Reclasificar, asumir, liberar y cerrar remiten ese valor en el parámetro de consulta `version`. Las respuestas de éxito de estas acciones incluyen el nuevo detalle. Un conflicto 409 indica que conviene actualizar el recurso antes de decidir otra acción. Las comprobaciones de permiso y responsabilidad usan el estado del servidor.
 
-El comentario se confirma sobre una incidencia abierta, con comprobación de visibilidad y versión en servidor. La respuesta devuelve el comentario publicado. El cliente de soporte que necesite hacer otra acción actualiza el detalle para obtener la versión aplicable. La vista del solicitante utiliza solo los campos públicos. [Coordinación de las escrituras](04-security-and-concurrency.md#consistencia-transaccional)
+El comentario se confirma sobre una incidencia abierta, con comprobación de visibilidad y versión en servidor. La respuesta devuelve el comentario publicado. El cliente de soporte que necesite hacer otra acción actualiza el detalle para obtener la versión aplicable. La vista del solicitante utiliza solo los campos públicos. [Coordinación de las escrituras](04-seguridad-y-concurrencia.md#consistencia-transaccional)
 
 ## Errores
 
@@ -41,4 +41,4 @@ Las respuestas siguen `ErrorResponse` con código estable, mensaje y campos corr
 
 ## Estado de la SPA y reintentos
 
-La SPA consulta `GET /me` al arrancar. Si llega un 401 de sesión, descarta el perfil y las vistas protegidas. Si falla el control CSRF y puede haber caducado o cambiado la sesión, consulta el perfil y actualiza la pantalla antes de solicitar otro token. Se mantienen el perfil y el token en la memoria de la pestaña. La interfaz muestra errores de comunicación y permite que el usuario consulte el listado, detalle, perfil o vista administrativa pertinente antes de decidir un nuevo envío. La pérdida de una respuesta de mutación requiere verificar el resultado antes de repetirla. [Frontend y recorridos](02-architecture.md#frontend-y-recorridos)
+La SPA consulta `GET /me` al arrancar. Si llega un 401 de sesión, descarta el perfil y las vistas protegidas. Si falla el control CSRF y puede haber caducado o cambiado la sesión, consulta el perfil y actualiza la pantalla antes de solicitar otro token. Se mantienen el perfil y el token en la memoria de la pestaña. La interfaz muestra errores de comunicación y permite que el usuario consulte el listado, detalle, perfil o vista administrativa pertinente antes de decidir un nuevo envío. La pérdida de una respuesta de mutación requiere verificar el resultado antes de repetirla. [Frontend y recorridos](02-arquitectura.md#frontend-y-recorridos)

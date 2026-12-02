@@ -6,11 +6,11 @@
 |---|---|
 | [ERS v1.0](ERS_v1.0.md) | Línea base histórica, aprobada y congelada el 30/11/2026. |
 | [ERS v1.1](ERS_v1.1.md) | Línea base histórica, aprobada y congelada el 01/12/2026 y sustituida por la ERS v1.2 el 02/12/2026. |
-| [DAS v1.0](../architecture/DAS.md), [diseño del sistema](../architecture/design/02-architecture.md) y [decisiones T3](../architecture/decisiones.md) | Línea base arquitectónica histórica, aprobada y congelada el 01/12/2026 y sustituida por el DAS v1.1 el 02/12/2026. |
+| [DAS v1.0](../arquitectura/v1.0/DAS.md), [diseño del sistema](../arquitectura/v1.0/diseno/02-arquitectura.md) y [decisiones T3](../arquitectura/v1.0/decisiones.md) | Línea base arquitectónica histórica, aprobada y congelada el 01/12/2026 y sustituida por el DAS v1.1 el 02/12/2026. |
 | [ERS v1.2](ERS_v1.2.md) | Línea base de requisitos vigente, aprobada y congelada el 02/12/2026 mediante SC-03. |
-| [DAS v1.1](../architecture/v1.1/DAS.md) y [OpenAPI 1.2.0](../architecture/v1.1/openapi.yaml) | Línea base arquitectónica y contrato REST vigentes, aprobados y congelados el 02/12/2026 mediante SC-03. |
+| [DAS v1.1](../arquitectura/v1.1/DAS.md) y [OpenAPI 1.2.0](../arquitectura/v1.1/openapi.yaml) | Línea base arquitectónica y contrato REST vigentes, aprobados y congelados el 02/12/2026 mediante SC-03. |
 
-**Aprobación histórica de la ERS v1.1.** El 01/12/2026 se confirmó la aprobación en la sesión de Codex `01a231dd-ec5f-7621-8139-00760b178227` mediante el mensaje «He revisado la ERS v1.1 y la apruebo». La aprobación comprende SC-01 y SC-02. Las secciones y comprobaciones de esa revisión registran los resultados de la línea base anterior. [Sesión histórica exportada con SpecStory](../../.specstory/history/ERS-01a231dd-ec5f-7621-8139-00760b178227.md)
+**Aprobación histórica de la ERS v1.1.** El 01/12/2026 se confirmó la aprobación en la sesión de Codex `01a231dd-ec5f-7621-8139-00760b178227` mediante el mensaje «He revisado la ERS v1.1 y la apruebo». La aprobación comprende SC-01 y SC-02. Las secciones y comprobaciones de esa revisión registran los resultados de la línea base anterior. [Sesión histórica exportada con SpecStory](../../.specstory/history/2026-12-01_13-49-20Z_aprobacion-ers-v1-1_01a231dd-ec5f-7621-8139-00760b178227.md)
 
 ## SC-01. Estrategia de verificación de usabilidad
 
@@ -18,7 +18,7 @@ La evaluación formativa con cuatro o más participantes externos de la v1.0 se 
 
 Se conservan las tareas críticas de los tres roles, la usabilidad como atributo de calidad y las obligaciones de accesibilidad, compatibilidad, rendimiento y reproducibilidad. Se retiran del criterio las cuotas y representación de participantes, las condiciones de realizar las tareas sin instrucciones paso a paso y el registro de intervenciones de desbloqueo.
 
-**Trazabilidad.** RNF-09, CA-19, CU-01–CU-10, DA-08 y DEC-12. La matriz de la ERS y la del SAD enlazan con los recorridos y la evidencia prevista para cada rol. [Estrategia de verificación de usabilidad](../architecture/design/02-architecture.md#verificación-de-usabilidad-ca-19)
+**Trazabilidad.** RNF-09, CA-19, CU-01–CU-10, DA-08 y DEC-12. La matriz de la ERS y la del SAD enlazan con los recorridos y la evidencia prevista para cada rol. [Estrategia de verificación de usabilidad](../arquitectura/v1.0/diseno/02-arquitectura.md#verificación-de-usabilidad-ca-19)
 
 ## SC-02. Restricción de U+0000
 
@@ -26,7 +26,7 @@ La v1.0 definía el dominio de los textos ordinarios en puntos de código Unicod
 
 El servidor rechaza el valor antes de compararlo, buscarlo o persistirlo. Se conserva el carácter durante la recepción para validarlo. El 422 se aplica al alcanzar el control semántico ordinario. La respuesta genérica de acceso RF-01 sigue siendo 401 para un identificador fuera de dominio, y los controles anteriores mantienen el orden de §8.1. Las contraseñas retienen su dominio y su secuencia exacta para Argon2id. Continúan el recorte establecido para cada campo, las longitudes en puntos de código, el plegado ICU4J y las claves de comparación `bytea`. La comparación se realiza sin normalización canónica.
 
-**Trazabilidad.** ERS §§3.3, 8.1 y 9.2, RF-01, RF-06–RF-09, RF-12, RF-15, RF-18, RF-19.1, RF-21, RF-23, RNF-01 y RNF-04. Se amplían CA-01, CA-03–CA-07, CA-10, CA-11, CA-13, CA-15 y CA-16 sin cambiar sus identificadores. DA-06 y DEC-05 concretan la validación y la persistencia. [Modelo y diccionario de datos](../architecture/design/03-domain-and-data.md) · [Contrato REST](../architecture/design/05-api.md) · [OpenAPI](../architecture/openapi.yaml) · [Estrategia de verificación de datos y credenciales](../architecture/design/02-architecture.md#verificación-del-dominio-textual-y-de-las-credenciales)
+**Trazabilidad.** ERS §§3.3, 8.1 y 9.2, RF-01, RF-06–RF-09, RF-12, RF-15, RF-18, RF-19.1, RF-21, RF-23, RNF-01 y RNF-04. Se amplían CA-01, CA-03–CA-07, CA-10, CA-11, CA-13, CA-15 y CA-16 sin cambiar sus identificadores. DA-06 y DEC-05 concretan la validación y la persistencia. [Modelo y diccionario de datos](../arquitectura/v1.0/diseno/03-dominio-y-datos.md) · [Contrato REST](../arquitectura/v1.0/diseno/05-api.md) · [OpenAPI](../arquitectura/v1.0/openapi.yaml) · [Estrategia de verificación de datos y credenciales](../arquitectura/v1.0/diseno/02-arquitectura.md#verificación-del-dominio-textual-y-de-las-credenciales)
 
 ## Verificación de la revisión
 
@@ -57,7 +57,7 @@ Las sumas SHA-256 de las copias locales tras la consolidación documental se cal
 ## Cuestiones pendientes
 
 - El repositorio contiene el contrato, modelos y estrategia. La implementación, las migraciones versionadas, la integración del contrato HTTP y los recorridos de aceptación quedan para las fases correspondientes. La guía de una eventual conversión de datos binarios figura en el modelo relacional.
-- DIS-01 registra la indicación inicial de usar JWT. La línea base arquitectónica aplica el modelo de sesión de la ERS v1.1. [Discrepancias del SAD](../architecture/design/02-architecture.md#discrepancias-documentadas)
+- DIS-01 registra la indicación inicial de usar JWT. La línea base arquitectónica aplica el modelo de sesión de la ERS v1.1. [Discrepancias del SAD](../arquitectura/v1.0/diseno/02-arquitectura.md#discrepancias-documentadas)
 - El bootstrap de demostración usa la variable de entorno de credencial inicial. Ese canal de Windows no puede transportar U+0000. En las operaciones de credenciales de la API se aplica el dominio completo, incluido el cambio de contraseña de la cuenta inicial. [Bloque de entorno de Windows](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw#parameters)
 
 ## SC-03. Simplificación de requisitos y arquitectura para su adecuación al alcance académico del TFG
@@ -76,7 +76,7 @@ La solicitud reduce el esfuerzo de implementación y verificación para una orga
 
 SC-03 mantiene la estrategia de usabilidad de SC-01. En el dominio textual amplía el rechazo de U+0000 a las contraseñas y sustituye los mecanismos de comparación de SC-02 por la convención de la ERS v1.2. La edición previa a la congelación consolida la exposición de la ERS y el DAS dentro de las versiones aprobadas.
 
-La motivación, las alternativas y las comprobaciones del cierre editorial se conservan con el análisis de la interacción. [Justificación y cierre de SC-03](../architecture/v1.1/revision-sc-03.md)
+La motivación, las alternativas y las comprobaciones del cierre editorial se conservan con el análisis de la interacción. [Justificación y cierre de SC-03](../arquitectura/v1.1/revision-sc-03.md)
 
 ### Huellas de congelación de SC-03
 
@@ -85,5 +85,5 @@ Las sumas SHA-256 se calcularon sobre los archivos definitivos de la copia de tr
 | Producto vigente | Archivo | SHA-256 |
 |---|---|---|
 | ERS v1.2 | `docs/requisitos/ERS_v1.2.md` | `89DB7F2093E5A541599F7D57D9CADE0B587283617438A715F955BAA7D4F2FAA8` |
-| DAS v1.1 | `docs/architecture/v1.1/DAS.md` | `9DB3EEC7A96943DAFCF67C972D90BDEB3F0A7EC72C3B4B0C22A0534319A9E083` |
-| OpenAPI 1.2.0 | `docs/architecture/v1.1/openapi.yaml` | `DA57AB6AF0C5B389D7A6FA2F601C78DDA40307652F51DC60019D1D4781D7BA44` |
+| DAS v1.1 | `docs/arquitectura/v1.1/DAS.md` | `9DB3EEC7A96943DAFCF67C972D90BDEB3F0A7EC72C3B4B0C22A0534319A9E083` |
+| OpenAPI 1.2.0 | `docs/arquitectura/v1.1/openapi.yaml` | `DA57AB6AF0C5B389D7A6FA2F601C78DDA40307652F51DC60019D1D4781D7BA44` |
