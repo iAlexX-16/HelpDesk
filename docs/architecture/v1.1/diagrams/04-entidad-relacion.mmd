@@ -1,0 +1,42 @@
+erDiagram
+    CUENTA ||--o{ INCIDENCIA : solicita
+    CUENTA o|--o{ INCIDENCIA : atiende
+    CATEGORIA ||--o{ INCIDENCIA : clasifica
+    INCIDENCIA ||--o{ COMENTARIO : contiene
+    CUENTA ||--o{ COMENTARIO : escribe
+
+    CUENTA {
+        uuid id PK
+        text identificador "único según la comparación"
+        text nombre
+        text rol
+        boolean activa
+        text derivacion
+    }
+    CATEGORIA {
+        uuid id PK
+        text nombre "único según la comparación"
+        boolean activa
+    }
+    INCIDENCIA {
+        uuid id PK
+        uuid solicitante_id FK
+        uuid categoria_id FK
+        uuid responsable_id FK "opcional, final en CLOSED"
+        text asunto
+        text descripcion
+        text prioridad
+        text estado
+        instant creacion
+        instant primer_inicio
+        instant cierre
+        text solucion_definitiva
+        int version "gestionada por JPA"
+    }
+    COMENTARIO {
+        uuid id PK
+        uuid incidencia_id FK
+        uuid autor_id FK
+        text texto
+        instant instante
+    }

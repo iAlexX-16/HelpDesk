@@ -1,0 +1,39 @@
+flowchart TB
+    Spa["SPA React"]
+
+    subgraph Backend["Monolito Spring Boot"]
+        Web["Spring MVC · controlador API único"]
+        Entry["infrastructure/entry<br/>Registro, Spring Security, CSRF y transacción"]
+        Common["common<br/>Actor, errores, reloj y Unicode"]
+        Identity["identity<br/>Credenciales, cuentas y sesiones"]
+        Catalog["catalog<br/>Categorías"]
+        Tickets["tickets<br/>Cola, conversación, asignación y cierre"]
+        Dashboard["dashboard<br/>Consultas por rol"]
+        Audit["audit<br/>Eventos operativos"]
+        Web --> Entry
+        Entry -->|"Proveedor de autenticación"| Identity
+        Entry --> Tickets
+        Entry --> Catalog
+        Entry --> Dashboard
+        Entry -->|"Rechazo o fallo"| Audit
+        Entry --> Common
+        Identity -->|"Contrato de liberación al desactivar"| Tickets
+        Identity -->|"Acceso y cambios de cuenta"| Audit
+        Catalog -->|"Cambios de catálogo"| Audit
+        Tickets -->|"Selección de categoría"| Catalog
+        Dashboard -->|"Panel USER y AGENT"| Tickets
+        Dashboard -->|"Panel ADMIN"| Identity
+        Dashboard -->|"Panel ADMIN"| Catalog
+        Identity --> Common
+        Catalog --> Common
+        Tickets --> Common
+        Dashboard --> Common
+        Audit --> Common
+    end
+
+    Spa -.->|"API REST de mismo origen"| Web
+    Entry -.->|"Bloqueo asesor"| Pg[("PostgreSQL 18<br/>DataSource compartido")]
+    Identity -.->|"Cuenta y sesión"| Pg
+    Catalog -.->|"Categorías"| Pg
+    Tickets -.->|"Incidencias y JOIN de nombres vigentes"| Pg
+    Audit -.->|"Eventos"| Pg

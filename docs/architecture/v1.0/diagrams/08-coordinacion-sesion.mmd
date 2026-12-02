@@ -1,0 +1,77 @@
+sequenceDiagram
+    actor A as Pestaña A
+    actor B as Pestaña B
+    participant L as Web Locks del origen
+    participant M as Estado local del origen
+    participant S as API HelpDesk
+
+    alt Acceso con otra cuenta mientras A muestra la anterior
+        A->>L: Tomar bloqueo compartido para una lectura ordinaria
+        A->>M: Comprobar marca y generación del perfil de A
+        A->>S: Iniciar GET protegido con la generación observada
+        A->>L: Liberar sin esperar la respuesta
+        B->>L: Obtener bloqueo exclusivo
+        B->>M: Releer generación y registrar intercambio pendiente
+        B->>S: GET /csrf si hace falta y POST /session con la otra cuenta
+        S-->>B: 200 con nueva HDSESSION
+        Note over B,S: El navegador instala la cookie antes de publicar la generación
+        A->>L: Solicitar comprobación para otro envío protegido
+        S-->>A: 200 tardío de la petición en vuelo
+        A->>L: Solicitar comprobación antes de aplicar el 200
+        Note over A,L: Con el intercambio pendiente no hay un nuevo envío ni se aplica el 200
+        B->>S: GET /me coordinado bajo el bloqueo exclusivo
+        S-->>B: 200 del perfil esperado para la nueva cookie
+        B->>M: Avanzar generación y resolver la marca
+        B->>L: Liberar tras reconciliar
+        L-->>A: Conceder las comprobaciones compartidas
+        A->>M: Releer marca y generación al enviar y al aplicar
+        Note over A,M: Descartar el envío y el 200 de la generación anterior.<br/>Limpiar los datos al adoptar la nueva generación.
+    else Salida pendiente y acceso concurrente
+        A->>L: Obtener bloqueo exclusivo
+        A->>M: Releer generación y registrar salida pendiente
+        A->>S: GET /csrf si hace falta y DELETE /session
+        B->>L: Solicitar acceso en la generación anterior
+        Note over B,L: El acceso espera sin enviar una petición HTTP
+
+        alt Respuesta completa recibida
+            S-->>A: 204 con retirada de HDSESSION
+            Note over A,S: El navegador procesa Set-Cookie en el intercambio
+            A->>M: Resolver pendiente y avanzar generación
+            A->>L: Liberar tras procesar la respuesta
+            L-->>B: Conceder bloqueo
+            B->>M: Releer estado y detectar intención antigua
+            Note over B,M: Solo una nueva intención puede preparar un acceso
+            B->>L: Liberar
+        else Posible envío y cierre de pestaña o fallo de red
+            Note over A,M: Sigue la marca de salida pendiente
+            L-->>B: Conceder tras terminar el intercambio o documento
+            B->>M: Releer marca y suspender accesos nuevos
+            B->>L: Liberar sin enviar el acceso
+
+            alt A conserva en memoria la prueba CSRF original
+                A->>L: Obtener bloqueo para reintento explícito
+                A->>M: Revalidar generación e intento pendiente
+                A->>S: DELETE /session con la prueba original
+                S-->>A: Resultado del reintento
+                Note over A,S: La prueba original vincula el reintento a la sesión que se quiso revocar
+                A->>L: Liberar tras procesar el intercambio
+            else Se perdió la prueba CSRF original
+                B->>L: Obtener bloqueo para comprobar la sesión
+                B->>M: Revalidar generación e intento pendiente
+                B->>S: GET /me de comprobación, sin mostrar datos protegidos
+                S-->>B: 200 si la sesión presentada sigue vigente o 401 si es inválida
+                B->>L: Liberar tras la comprobación
+                opt Sesión vigente y nueva intención explícita de salir
+                    B->>L: Obtener bloqueo para cerrar la sesión presentada
+                    B->>M: Revalidar generación y estado compartido
+                    B->>S: GET /csrf para la sesión presentada
+                    S-->>B: Prueba de la sesión presentada
+                    B->>S: DELETE /session con esa prueba
+                    S-->>B: Resultado de la nueva solicitud de salida
+                    B->>L: Liberar tras procesar el intercambio
+                end
+            end
+            Note over A,S: Un 204 confirma la revocación. Un 401 solo acredita la invalidez observada.<br/>Mientras puedan llegar cabeceras tardías, la marca mantiene suspendidos los accesos.
+            Note over B,M: Recuperar en un contexto con cookies independientes o reiniciar por completo<br/>el navegador de ese perfil y comprobar la vigencia antes de reanudar explícitamente.
+        end
+    end

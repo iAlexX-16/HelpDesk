@@ -6,28 +6,32 @@ La aplicación es el producto del TFG «Desarrollo de un sistema software usando
 
 ## Estado del proyecto
 
-La ERS v1.1 es la línea base vigente desde el 1 de diciembre de 2026. Incorpora la revisión de la estrategia de evaluación de usabilidad (SC-01) y la restricción de U+0000 en los campos textuales ordinarios (SC-02). La v1.0 se conserva como línea base histórica. La propuesta de arquitectura se ajusta a la v1.1 y sigue pendiente de aprobación. La implementación y las pruebas sobre la aplicación corresponden a las fases siguientes.
+La ERS v1.2 y el DAS v1.1 son las líneas base vigentes desde el 2 de diciembre de 2026, fecha de aprobación de SC-03. OpenAPI 1.2.0 documenta el contrato REST de esta arquitectura. Quedan pendientes la implementación, la verificación y la aceptación del producto.
 
 ## Documentación
 
-### Requisitos
+### Líneas base vigentes
 
-- [ERS v1.1 aprobada y vigente](docs/requisitos/ERS_v1.1.md)
-- [ERS v1.0, línea base histórica](docs/requisitos/ERS_v1.0.md)
-- [Control de cambios y comprobaciones de la revisión](docs/requisitos/control-de-cambios.md)
+- [ERS v1.2](docs/requisitos/ERS_v1.2.md)
+- [DAS v1.1](docs/architecture/v1.1/DAS.md)
+- [OpenAPI 1.2.0](docs/architecture/v1.1/openapi.yaml)
+- [Control de cambios y aprobación de SC-03](docs/requisitos/control-de-cambios.md)
 
-### Arquitectura y diseño
+### Diseño y verificación
 
-- [Drivers arquitectónicos](docs/architecture/design/01-drivers.md)
-- [Arquitectura del sistema, estrategia de verificación y trazabilidad](docs/architecture/design/02-architecture.md)
-- [Modelo de dominio y persistencia](docs/architecture/design/03-domain-and-data.md)
-- [Seguridad y concurrencia](docs/architecture/design/04-security-and-concurrency.md)
-- [Contrato REST](docs/architecture/design/05-api.md) y [especificación OpenAPI](docs/architecture/openapi.yaml)
-- [Diagramas Mermaid](docs/architecture/diagrams/)
-- [Registro de decisiones arquitectónicas](docs/architecture/decisiones.md)
+- [Drivers arquitectónicos](docs/architecture/v1.1/design/01-drivers.md) y [arquitectura y trazabilidad](docs/architecture/v1.1/design/02-architecture.md)
+- [Dominio y persistencia](docs/architecture/v1.1/design/03-domain-and-data.md), [seguridad y concurrencia](docs/architecture/v1.1/design/04-security-and-concurrency.md) y [convenciones de la API](docs/architecture/v1.1/design/05-api.md)
+- [Decisiones arquitectónicas](docs/architecture/v1.1/decisiones.md) y [fuentes Mermaid](docs/architecture/v1.1/diagrams/)
+- [Procedimiento de verificación](docs/architecture/v1.1/verificacion.md)
+
+### Líneas base históricas
+
+- [ERS v1.0](docs/requisitos/ERS_v1.0.md) y [ERS v1.1 sustituida por SC-03](docs/requisitos/ERS_v1.1.md)
+- [DAS v1.0 sustituido por SC-03](docs/architecture/DAS.md) y [contrato OpenAPI de esa línea base](docs/architecture/openapi.yaml)
 
 ### Evidencias y referencias del TFG
 
+- [Revisión, justificación y cierre de SC-03](docs/architecture/v1.1/revision-sc-03.md)
 - [Historiales de conversaciones exportadas con SpecStory](.specstory/history/)
 - Material de consulta local en `docs/referencias/`.
 - [Instrucciones permanentes para Codex](AGENTS.md)

@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor Usuario as Cuenta autenticada
+    participant S as Identidad
+    participant DB as PostgreSQL
+    participant Ses as Sesiones Spring Security
+    Usuario->>S: Cambiar contraseña con CSRF
+    S->>S: Comprobar límite y contraseña actual
+    S->>DB: Verificar credencial vigente y guardar nueva derivación
+    alt Cambio confirmado
+        DB-->>S: Commit
+        S->>Ses: Expirar todas las sesiones e invalidar la actual
+        S-->>Usuario: 204 y retirada de la cookie
+        Note over Usuario,Ses: El acceso posterior requiere la nueva contraseña
+    else Conflicto al aplicar el cambio
+        DB-->>S: Rollback
+        S-->>Usuario: 409 de conflicto
+    end

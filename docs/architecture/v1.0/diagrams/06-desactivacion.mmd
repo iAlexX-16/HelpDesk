@@ -12,6 +12,8 @@ sequenceDiagram
         Svc-->>Admin: 200 con la cuenta desactivada
         Agent->>Svc: Asumir o cerrar con cookie anterior
         Svc->>DB: Exclusivo y comprobación de sesión
+        Svc->>DB: Registrar denegación sin cambios de negocio
+        DB-->>Svc: COMMIT y liberación del guardián
         Svc-->>Agent: 401 por sesión revocada
     else Primero se confirma la operación protegida
         Agent->>Svc: Asumir o cerrar con observación
@@ -22,6 +24,6 @@ sequenceDiagram
         Admin->>Svc: Desactivar cuenta de AGENT
         Svc->>DB: Exclusivo, desactivar y revocar
         Svc->>DB: Liberar abiertos, conservar referencias CLOSED y auditar
-        DB-->>Svc: COMMIT
+        DB-->>Svc: COMMIT y liberación del guardián
         Svc-->>Admin: 200 con la cuenta desactivada
     end

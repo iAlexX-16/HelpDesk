@@ -1,0 +1,15 @@
+flowchart LR
+    U["USER · Solicitante"] --> SPA
+    A["AGENT · Soporte"] --> SPA
+    D["ADMIN · Administración"] --> SPA
+    subgraph Navegador["Navegador de escritorio"]
+        SPA["SPA React y TypeScript"]
+    end
+    subgraph Local["Equipo local de evaluación"]
+        App["JAR Spring Boot<br/>SPA, API REST y Swagger UI<br/>Sesiones HTTP en Tomcat"]
+        DB[("PostgreSQL 18<br/>Datos de negocio")]
+        Log["Registro técnico"]
+        App -->|"JPA y Flyway"| DB
+        App -->|"SLF4J y Logback"| Log
+    end
+    SPA -->|"HTTPS de mismo origen<br/>Cookie JSESSIONID y CSRF en mutaciones"| App

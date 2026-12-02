@@ -9,15 +9,15 @@
 ## Productos de referencia y fases
 
 - Al iniciar una conversación, lee estas instrucciones, revisa la rama, los cambios locales y la sincronización con GitHub, y consulta los productos de la fase.
-- Parte de la [ERS v1.1](docs/requisitos/ERS_v1.1.md), línea base vigente desde el 01/12/2026. La [ERS v1.0](docs/requisitos/ERS_v1.0.md) se conserva como línea base histórica y congelada. Consulta el [control de cambios](docs/requisitos/control-de-cambios.md) para verificar las aprobaciones.
+- Parte de la [ERS v1.2](docs/requisitos/ERS_v1.2.md) y el [DAS v1.1](docs/architecture/v1.1/DAS.md), líneas base vigentes desde el 02/12/2026 mediante SC-03. Usa [OpenAPI 1.2.0](docs/architecture/v1.1/openapi.yaml) como contrato REST. La ERS v1.0, la ERS v1.1 y el DAS v1.0 se conservan como líneas base históricas. Consulta el [control de cambios](docs/requisitos/control-de-cambios.md) para verificar las aprobaciones.
 - Conserva los identificadores RF, RNF, RN, CU y CA. Ante una discrepancia, registra su referencia, su efecto y el cambio propuesto. Documenta y versiona la aprobación humana antes de cambiar un producto aprobado.
 - Trabaja por fases. Usa los productos aprobados y los criterios de aceptación para delimitar el trabajo. Toma la iniciativa en decisiones técnicas proporcionadas y consulta los cambios significativos de alcance, requisitos, restricciones o productos aprobados.
 
 ## Tecnologías y verificación
 
-- Backend con Java 21, Spring Boot 3, API REST, JPA, autorización RBAC y OpenAPI/Swagger. Base de datos PostgreSQL 18. Aplica el modelo de identidad de la ERS vigente, que especifica sesiones opacas y revocables en servidor. Consulta [DIS-01](docs/architecture/design/02-architecture.md#discrepancias-documentadas) para el antecedente de JWT y su revisión arquitectónica.
+- Backend con Java 21, Spring Boot 3, API REST, JPA, autorización RBAC y OpenAPI/Swagger. PostgreSQL 18 conserva los datos de negocio. Aplica el modelo de identidad del DAS vigente con sesiones HTTP revocables del contenedor y protección CSRF de Spring Security. Consulta [DIS-01](docs/architecture/v1.1/design/02-architecture.md#discrepancias-documentadas) para el antecedente del modelo de identidad.
 - Frontend con React, TypeScript, Vite, Tailwind CSS y shadcn/ui.
-- Verificación con JUnit 5 y Mockito para unitarias, JaCoCo para cobertura y Spring Boot Test para integración. Consulta la [estrategia de verificación del SAD](docs/architecture/design/02-architecture.md#preparación-de-la-verificación) al trabajar con el diseño revisado. La propuesta incluye Playwright para E2E y las comprobaciones de SC-01 y SC-02. Registra las versiones y dependencias adoptadas en los productos correspondientes.
+- Verificación con JUnit 5 y Mockito para unitarias, JaCoCo para cobertura, Spring Boot Test para integración y Playwright para E2E. Aplica el [procedimiento de verificación vigente](docs/architecture/v1.1/verificacion.md). Conserva la evaluación de usabilidad de SC-01 y aplica los dominios de entrada aprobados en SC-03. Registra las versiones y dependencias adoptadas en los productos correspondientes.
 - Comprueba corrección, coherencia, trazabilidad y viabilidad antes de dar un resultado por válido. Registra las comprobaciones ejecutadas, sus resultados y lo pendiente.
 
 ## Conversaciones y trazabilidad

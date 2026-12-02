@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph Local["Equipo local de HelpDesk"]
+        subgraph Dev["Desarrollo local · autoridad 127.0.0.1:5173"]
+            DevBrowser["Navegador · SPA React"]
+            Vite["Vite · SPA y proxy"]
+            Api["Spring Boot · API REST y Swagger UI"]
+            DevBrowser <-->|"HTTP en loopback"| Vite
+            Vite <-->|"Proxy local /api/v1 · conserva Host y Origin"| Api
+        end
+        subgraph Demo["Demostración y evaluación · autoridad localhost:8443"]
+            DemoBrowser["Navegador · SPA React"]
+            App["JAR Spring Boot<br/>SPA compilada y API REST"]
+            DemoBrowser <-->|"HTTPS de mismo origen · CA local confiable"| App
+        end
+        Db[("PostgreSQL 18 nativo<br/>Base separada por entorno")]
+        Oper["Operación técnica<br/>PowerShell y psql"]
+        Api <-->|"JPA y JDBC en loopback"| Db
+        App <-->|"JPA y JDBC en loopback"| Db
+        Oper -->|"Preparación, mantenimiento e inspección"| Db
+    end

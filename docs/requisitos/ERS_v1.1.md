@@ -12,8 +12,8 @@ lang: es-ES
 
 | Versión | Descripción | Estado |
 |---|---|---|
-| 1.0 | [Especificación inicial de HelpDesk](ERS_v1.0.md) | Aprobada y congelada el 30/11/2026. Línea base histórica. |
-| 1.1 | [SC-01 y SC-02](control-de-cambios.md), revisión del método de usabilidad y del dominio textual | Aprobada y congelada el 01/12/2026. Línea base vigente. |
+| 1.0 | Especificación inicial de HelpDesk | Aprobada y congelada el 30/11/2026. Línea base histórica. |
+| 1.1 | SC-01 revisa la evaluación de usabilidad (§§7 y 9.1). SC-02 excluye U+0000 del texto ordinario y conserva el dominio de las contraseñas (§§3.3 y 8.1). | Aprobada y congelada el 01/12/2026. Línea base vigente. |
 
 **Convenciones.** Las siglas se definen en el glosario (§10). Incidencia y ticket son equivalentes. La versión 1.1 constituye la línea base vigente de HelpDesk. Cualquier modificación posterior requiere aprobación documentada.
 
@@ -31,15 +31,15 @@ Quedan fuera del alcance los adjuntos, correo electrónico, notificaciones, auto
 
 Se presupone un navegador de escritorio, servicio y almacenamiento disponibles, un reloj de servidor consistente y la inicialización de cuentas y categorías según RF-06 y RNF-12.
 
-### 1.2. Referencia metodológica
+### 1.2. Criterios metodológicos
 
-Se toma como referencia ISO/IEC/IEEE 29148:2018 [1], con especial atención a la necesidad, claridad, singularidad, consistencia, viabilidad, verificabilidad y trazabilidad de los requisitos. Su aplicación se adapta al alcance académico del proyecto, sin declarar conformidad normativa formal ni acreditar todos los procesos de la norma.
+La redacción de los requisitos atiende a su necesidad, claridad, singularidad, consistencia, viabilidad, verificabilidad y trazabilidad. Estos criterios se aplican de forma proporcionada al alcance académico del proyecto.
 
 ## 2. Contexto, actores y restricciones
 
 ### 2.1. Perspectiva del producto
 
-HelpDesk es una aplicación autónoma, sin integración obligatoria con otros sistemas de negocio. Dispone de interfaz web y API REST interna. El servidor aplica la autorización y las reglas de negocio; el almacenamiento conserva los cambios confirmados. Los actores y el navegador forman parte del contexto de uso; el servicio y su persistencia pertenecen al producto. El SAD concretará componentes, contratos y estructuras físicas.
+HelpDesk es una aplicación autónoma, sin integración obligatoria con otros sistemas de negocio. Dispone de interfaz web y API REST interna. El servidor aplica la autorización y las reglas de negocio; el almacenamiento conserva los cambios confirmados. Los actores y el navegador forman parte del contexto de uso; el servicio y su persistencia pertenecen al producto. Los componentes, contratos y estructuras físicas se concretarán durante el diseño arquitectónico.
 
 **Figura 1. Contexto funcional de HelpDesk**
 
@@ -74,11 +74,11 @@ Se establecen las siguientes restricciones tecnológicas:
 - **Persistencia:** PostgreSQL 18, tanto para los datos de negocio como para las sesiones de servidor.
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS y shadcn/ui.
 
-El SAD concretará las versiones menores, dependencias, mecanismo de persistencia de sesiones, configuración y capas. No se prescribe un componente concreto de persistencia de sesiones, siempre que se satisfagan RF-03 y RNF-02.
+Durante el diseño arquitectónico se concretarán las versiones menores, las dependencias, el mecanismo de persistencia de sesiones, la configuración y las capas. La selección del mecanismo deberá satisfacer RF-03 y RNF-02.
 
 ### 2.4. Herramientas de verificación
 
-Se utilizarán JUnit 5, Mockito, JaCoCo y Spring Boot Test como apoyo a las pruebas unitarias, de integración y de cobertura. Su configuración se definirá en el plan de pruebas.
+Se utilizarán JUnit 5, Mockito, JaCoCo y Spring Boot Test como apoyo a las pruebas unitarias, de integración y de cobertura. Su configuración se definirá al preparar la verificación.
 
 ## 3. Autorización y datos
 
@@ -372,7 +372,7 @@ La comprobación de contraseña actual (RF-21) comparte contador y bloqueo; una 
 
 Se protegerá frente a fijación de sesión, apropiación de identificadores y CSRF en las operaciones que modifican estado, incluidos acceso y salida. No se incluirán identificadores secretos en URL, registros ni cuerpos de respuestas de negocio. Se rechazarán identificadores desconocidos, alterados o revocados y sesiones de cuentas inactivas.
 
-La vigencia y revocación se conservarán de forma duradera (por eliminación o marca durable) para impedir que un reinicio recupere accesos invalidados. Se aplica la política de RF-03, con persistencia de cookie dentro de los límites del navegador. La ausencia de caducidad autónoma no garantiza seguridad indefinida de una cookie sustraída. El SAD concretará configuración, protección CSRF, revocación, cookies y concurrencia.
+La vigencia y revocación se conservarán de forma duradera (por eliminación o marca durable) para impedir que un reinicio recupere accesos invalidados. Se aplica la política de RF-03, con persistencia de cookie dentro de los límites del navegador. La ausencia de caducidad autónoma no garantiza seguridad indefinida de una cookie sustraída. La configuración de las sesiones, la protección CSRF, la revocación, las cookies y el tratamiento de la concurrencia se concretarán durante el diseño arquitectónico.
 
 **RNF-03 · Confidencialidad.** El sistema deberá impedir las lecturas y mutaciones no autorizadas, así como la exposición indebida de información a través de campos, filtros, respuestas o recuentos, según §3.
 
@@ -411,9 +411,9 @@ Todos los recorridos críticos deberán poder completarse correctamente. Los con
 
 La interfaz deberá proporcionar, como mínimo, las vistas de acceso, perfil con cambio de contraseña, panel por rol, listado, alta y detalle del solicitante, cola técnica con filtros y detalle, y administración de cuentas y categorías. En el alta se exigirá seleccionar expresamente la prioridad. Los controles de asunción, liberación y cierre se ajustarán a los permisos y al estado de la incidencia. Para cerrar se solicitará la solución definitiva y se advertirá del carácter irreversible de la operación. Se mostrarán confirmaciones o errores. Las incidencias cerradas se consultarán en modo de solo lectura.
 
-La API REST se ajustará a §3 y 4. Las rutas y los formatos JSON se concretarán en el SAD. Las mutaciones recibirán los datos autorizados y el identificador del recurso cuando corresponda, y devolverán el resultado y únicamente datos autorizados.
+La API REST se ajustará a §3 y 4. Las rutas y los formatos JSON se concretarán durante el diseño arquitectónico. Las mutaciones recibirán los datos autorizados y el identificador del recurso cuando corresponda, y devolverán el resultado y únicamente datos autorizados.
 
-Si se pierde la respuesta de una mutación, se informará de la incertidumbre y no se reenviará automáticamente. En el caso de un alta, se facilitará la consulta del listado antes de repetirla. La eventual idempotencia se valorará en el SAD, sin establecer aquí una obligación adicional. Si falla la salida se aplicará RF-02.
+Si se pierde la respuesta de una mutación, se informará de la incertidumbre y no se reenviará automáticamente. En el caso de un alta, se facilitará la consulta del listado antes de repetirla. La conveniencia de incorporar idempotencia se valorará durante el diseño arquitectónico. Si falla la salida se aplicará RF-02.
 
 Cuando una operación revoque la sesión propia (salida, cambio de contraseña o actuación administrativa), se devolverá únicamente la confirmación, sin datos protegidos, se retirará la cookie y se solicitará un nuevo acceso para continuar. Si se pierde esa respuesta, se comprobará la vigencia o el estado tras una nueva autenticación cuando proceda. Una respuesta tardía no restablecerá en la interfaz una sesión cerrada.
 
@@ -429,7 +429,7 @@ Cuando una operación revoque la sesión propia (salida, cambio de contraseña o
 | 422         | Datos semánticamente inválidos, incluido U+0000 en campos textuales ordinarios, duplicados, categoría destino inactiva o contraseña actual incorrecta.                                                         |
 | 500         | Fallo interno genérico.                                                                                                                                        |
 
-Los controles se aplicarán en el siguiente orden, conforme a su aplicabilidad: autenticación (salvo inicio de sesión), protección CSRF, permiso general, ID interpretable, visibilidad y permiso sobre el recurso; posteriormente, formato y datos, precondiciones de negocio y concurrencia. Cuando el actor disponga del rol y la visibilidad adecuados, pero ya no cumpla una condición de estado o asignación observada, se devolverá 409. Si pretende actuar sobre una incidencia de otro responsable sin una intención propia previamente válida, se devolverá 403. El SAD definirá la representación del estado observado y la distinción de acciones obsoletas, sin confiar en el cliente para autorizar.
+Los controles se aplicarán en el siguiente orden, conforme a su aplicabilidad: autenticación (salvo inicio de sesión), protección CSRF, permiso general, ID interpretable, visibilidad y permiso sobre el recurso; posteriormente, formato y datos, precondiciones de negocio y concurrencia. Cuando el actor disponga del rol y la visibilidad adecuados, pero ya no cumpla una condición de estado o asignación observada, se devolverá 409. Si pretende actuar sobre una incidencia de otro responsable sin una intención propia previamente válida, se devolverá 403. La representación del estado observado y la distinción de acciones obsoletas se definirán durante el diseño arquitectónico. La autorización se resolverá en el servidor.
 
 Si se alcanza la validación semántica de un campo textual ordinario con U+0000, se devolverá 422. En el inicio de sesión, un identificador que lo contenga se rechazará como credencial fuera de dominio con el 401 genérico de RF-01 y RNF-01 una vez superado CSRF y con formato interpretable. Una entrada con formato malformado sigue el control de formato.
 
@@ -441,7 +441,7 @@ La modificación de la prioridad o del rol constituye una falta de permiso (403)
 
 **Conflictos.** Las operaciones se revalidarán al confirmarlas. Una acción obsoleta solo podrá continuar si conserva su intención, autorización, precondiciones y efecto. No se transformará una asunción en sustitución ni se liberará una asignación distinta de la observada.
 
-Cuando se produzcan dos asunciones simultáneas de la misma incidencia, solo se confirmará una, incluso si ambas proceden del mismo agente. Si la liberación precede al cierre, se rechazará el cierre incompatible; si el cierre precede a la liberación, se rechazará esta última. Una nueva asunción tras una liberación constituye una asignación nueva. Por tanto, las solicitudes de liberar o cerrar basadas en la asignación anterior se rechazarán incluso cuando el mismo agente vuelva a asumir la incidencia. La comprobación de la asignación observada se concretará en el SAD. Una segunda solicitud de cierre no sustituirá la solución definitiva.
+Cuando se produzcan dos asunciones simultáneas de la misma incidencia, solo se confirmará una, incluso si ambas proceden del mismo agente. Si la liberación precede al cierre, se rechazará el cierre incompatible; si el cierre precede a la liberación, se rechazará esta última. Una nueva asunción tras una liberación constituye una asignación nueva. Por tanto, las solicitudes de liberar o cerrar basadas en la asignación anterior se rechazarán incluso cuando el mismo agente vuelva a asumir la incidencia. El mecanismo de comprobación de la asignación observada se concretará durante el diseño arquitectónico. Una segunda solicitud de cierre no sustituirá la solución definitiva.
 
 Si la publicación de un comentario o la clasificación precede al cierre, se conservará el cambio; en el orden inverso, se denegará la mutación. Si una categoría se desactiva antes de seleccionarla, se rechazará la selección con 422; si se selecciona primero, se conservará la referencia. Se rechazará un segundo cambio incompatible de categoría basado en un valor obsoleto.
 
@@ -466,17 +466,17 @@ El responsable técnico o evaluador podrá inspeccionar los registros fuera de l
 | Tipo           | Interfaz o dependencia                                                                                                                                                                         |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Usuario        | Navegador de escritorio; vistas de §8.1 y recorridos de RNF-09, RNF-10 y RNF-11.                                                                                                               |
-| Software       | La aplicación utiliza PostgreSQL 18 para datos y sesiones; interfaz de persistencia a concretar en el SAD (§2.3). No se requiere integración con aplicaciones externas de negocio.             |
-| Comunicaciones | Intercambio web y API REST interna mediante HTTP sobre loopback en desarrollo local o HTTPS en los demás entornos (RNF-02). Los formatos y contratos se concretarán en el SAD conforme a §8.1. |
+| Software       | La aplicación utiliza PostgreSQL 18 para datos y sesiones; interfaz de persistencia a concretar durante el diseño arquitectónico (§2.3). No se requiere integración con aplicaciones externas de negocio.             |
+| Comunicaciones | Intercambio web y API REST interna mediante HTTP sobre loopback en desarrollo local o HTTPS en los demás entornos (RNF-02). Los formatos y contratos se concretarán durante el diseño arquitectónico conforme a §8.1. |
 | Hardware       | Equipo de propósito general para ejecutar aplicación, almacenamiento y navegador; no se requieren dispositivos especializados. El entorno de evaluación se documentará según RNF-08 y RNF-12.  |
 
-El SAD asignará los RF y RNF a componentes y contratos, conservando sus identificadores y referencias de verificación.
+Durante el diseño arquitectónico se asignarán los RF y RNF a componentes y contratos, conservando sus identificadores y referencias de verificación.
 
 ## 9. Verificación, aceptación y trazabilidad
 
 ### 9.1. Criterios de aceptación
 
-Cada CA puede verificarse mediante una o varias pruebas, que deberán cubrir las obligaciones asociadas, incluidas reglas, permisos y contratos. El plan de pruebas concretará datos, pasos, técnicas y combinaciones sin modificar los resultados exigidos.
+Cada CA puede verificarse mediante una o varias pruebas, que deberán cubrir las obligaciones asociadas, incluidas reglas, permisos y contratos. Al preparar las pruebas se concretarán los datos, pasos, técnicas y combinaciones que permitan verificar los resultados exigidos.
 
 **CA-01 · Acceso y sesiones.** Comprobar que las credenciales válidas de los tres roles permiten acceder y que las inválidas, las cuentas inactivas o bloqueadas no generan sesión. Verificar la persistencia con cookie válida al recargar, reabrir el navegador y reiniciar, y la ausencia de caducidad autónoma mediante reloj controlado y configuración. Probar pérdida de cookie, sesiones simultáneas independientes, salida individual, revocación global y reutilización de identificadores invalidados. Un fallo de comunicación no confirma la salida. Comprobar la cookie protegida, la protección frente a fijación de sesión y peticiones inducidas por terceros, HTTPS y ausencia de secretos conforme a RNF-02. Incluir un identificador con U+0000 en un JSON válido con CSRF válido y verificar el 401 genérico de §8.1 y la ausencia de una nueva sesión.
 
@@ -579,11 +579,7 @@ Para cada criterio de aceptación se registrarán la versión de la ERS y del so
 
 ## 10. Glosario
 
-- **ERS:** Especificación de Requisitos Software. **SAD:** documento de arquitectura software. **RF/RNF:** requisito funcional/no funcional. **RN:** regla de negocio. **CU:** caso de uso. **CA:** criterio de aceptación. **N:** necesidad u objetivo de origen.
+- **ERS:** Especificación de Requisitos Software. **RF/RNF:** requisito funcional/no funcional. **RN:** regla de negocio. **CU:** caso de uso. **CA:** criterio de aceptación. **N:** necesidad u objetivo de origen.
 - **RBAC:** control de acceso basado en roles. **API REST:** interfaz de servicios. **E2E:** prueba de extremo a extremo. **UTC:** tiempo universal coordinado. **CSRF:** falsificación de peticiones entre sitios.
 - **Ticket:** registro estable de incidencia. **Solicitante:** cuenta USER creadora. **Responsable:** AGENT asignado; en CLOSED, referencia final. **Asumir:** adquirir responsabilidad propia sobre un ticket libre. **Liberar:** retirar la asignación propia conservando la atención iniciada. **Solución definitiva:** texto registrado por el responsable al cerrar. **Historial funcional:** conversación y datos conservados de la atención. **Registro operativo:** evidencia técnica separada de los datos del ticket.
 - **Sesión de servidor:** vínculo persistente entre una cuenta autenticada y su acceso, identificado mediante cookie opaca. **Revocación:** invalidación de la sesión en servidor. **Prioridad:** clasificación de urgencia, sin plazo asociado.
-
-## 11. Referencias bibliográficas
-
-[1] *Systems and software engineering — Life cycle processes — Requirements engineering*, ISO/IEC/IEEE 29148:2018, 2.ª ed., nov. 2018. [En línea]. Disponible en: https://www.iso.org/standard/72089.html

@@ -1,0 +1,31 @@
+classDiagram
+    direction LR
+    class Cuenta {
+        identificador
+        nombre
+        rol
+        activa
+    }
+    class Categoria {
+        nombre
+        activa
+    }
+    class Incidencia {
+        asunto
+        descripcion
+        prioridad
+        estado
+        creacion
+        primerInicio
+        cierre
+        solucionDefinitiva
+    }
+    class Comentario {
+        texto
+        instante
+    }
+    Incidencia "*" --> "1" Cuenta : solicitante
+    Incidencia "*" --> "0..1" Cuenta : responsable actual o final
+    Incidencia "*" --> "1" Categoria : clasificacion
+    Incidencia "1" *-- "0..*" Comentario : conversacion
+    Comentario "*" --> "1" Cuenta : autor

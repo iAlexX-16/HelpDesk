@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor Admin as ADMIN
+    participant S as Servicio de administración
+    participant DB as PostgreSQL
+    participant Ses as Sesiones Spring Security
+    Admin->>S: Desactivar cuenta AGENT
+    S->>DB: Bloquear la cuenta y comprobar el estado
+    S->>DB: Desactivar y liberar incidencias abiertas
+    Note over S,DB: Una transacción, referencias CLOSED intactas
+    alt Cambios confirmados
+        DB-->>S: Commit
+        S->>Ses: Marcar las sesiones del AGENT como expiradas
+        S-->>Admin: 200 con estado inactivo
+        Note right of Ses: El filtro invalida el siguiente acceso con esos ID
+    else Conflicto de negocio o versión
+        DB-->>S: Rollback
+        S-->>Admin: 409 para consultar y decidir de nuevo
+    end

@@ -1,9 +1,25 @@
-# Contrato versionado de la propuesta T3. Véase design/05-api.md.
+# Contrato versionado de la línea base arquitectónica. Véanse DAS.md y design/05-api.md.
 openapi: "3.1.1"
 info:
   title: "HelpDesk · API REST"
   version: "1.1.0"
-  description: "Propuesta T3 para revisión arquitectónica basada en la ERS v1.1 aprobada. API de mismo origen. Las escrituras respetan el orden de controles de §8.1. La SPA verifica el estado tras una respuesta de mutación perdida y solicita decisión explícita para repetirla."
+  description: "Contrato de la línea base arquitectónica aprobada y congelada el 01/12/2026 conforme a la ERS v1.1. API de mismo origen. La entrada aplica la precedencia de §8.1. La SPA coordina los intercambios que pueden escribir cookies. Ante una confirmación incierta se comprueba el estado y se exige decisión explícita antes de repetir una mutación."
+  x-text-domain-examples:
+    - operationId: "login"
+      field: "identifier"
+      jsonValue: '"Demo\u0000User"'
+      result: "401 CREDENCIALES_INVALIDAS tras CSRF y formato válidos."
+    - operationId: "renameAccount"
+      field: "observedName"
+      jsonValue: '"Nombre\u0000de prueba"'
+      result: "422 DATOS_INVALIDOS si se alcanza la validación semántica."
+    - operationId: "listSupportTickets"
+      query: "subject=red%00local"
+      result: "422 DATOS_INVALIDOS tras decodificar y superar permiso y formato."
+    - operationId: "createAccount"
+      field: "password"
+      jsonValue: '"Ejemplo\u0000dePrueba-01"'
+      result: "Secuencia sintética válida en el dominio de contraseña."
 servers:
   - url: "/api/v1"
     description: "Mismo origen de la aplicación."
@@ -82,7 +98,7 @@ paths:
       tags: ["Identidad"]
       operationId: "logout"
       summary: "Revocar la sesión propia"
-      description: "Revoca solo la sesión presentada. Cuerpo vacío. Si se perdió una respuesta, un nuevo 401 confirma la invalidez de la sesión presentada."
+      description: "Revoca solo la sesión presentada. Cuerpo vacío. 204 confirma la revocación. En la recuperación de una salida incierta, 401 acredita la invalidez de la sesión presentada."
       x-roles: ["USER", "AGENT", "ADMIN"]
       x-requirements: ["RF-03", "RF-04", "RF-02", "RNF-02"]
       x-use-cases: ["CU-01"]
@@ -902,7 +918,7 @@ components:
       schema:
         type: "string"
         format: "uri"
-        examples: ["http://127.0.0.1:8080"]
+        examples: ["http://127.0.0.1:5173", "https://localhost:8443"]
     TicketObservation:
       name: "X-Ticket-Observation"
       in: "header"
@@ -958,7 +974,7 @@ components:
     TicketSubject:
       name: "subject"
       in: "query"
-      description: "Subcadena literal no vacía tras recorte, sin distinguir mayúsculas. Excluye id. U+0000 en el valor decodificado devuelve 422 si se alcanza la validación semántica."
+      description: "Subcadena literal no vacía tras recorte, sin distinguir mayúsculas. Excluye id. Se decodifica una sola vez en UTF-8. Una codificación malformada devuelve 400 en su etapa. U+0000 en el valor decodificado devuelve 422 en la validación semántica."
       schema:
         $ref: "#/components/schemas/OrdinaryText"
         minLength: 1
@@ -1321,15 +1337,11 @@ components:
       format: "password"
       writeOnly: true
       description: "Valor candidato exacto, incluido U+0000, sin recorte. Una credencial no verificable se rechaza según el flujo de acceso o cambio propio."
-    AssignmentId:
-      type: "string"
-      pattern: "^[1-9][0-9]{0,18}$"
-      description: "Revisión decimal positiva hasta 9223372036854775807. Identifica una asignación dentro de su ticket."
     TicketObservation:
       type: "string"
       pattern: "^T1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
       maxLength: 214
-      description: "Estado, categoría y revisiones observados, atestados por el servidor para el actor y el ticket. Usar el valor intacto en X-Ticket-Observation."
+      description: "Observación opaca emitida para el actor y el ticket. Enviar el valor intacto en X-Ticket-Observation. El servidor aplica autorización y precondiciones."
     CsrfToken:
       type: "object"
       additionalProperties: false
@@ -1551,7 +1563,7 @@ components:
     AgentTicketDetail:
       type: "object"
       additionalProperties: false
-      required: ["id", "subject", "status", "priority", "createdAt", "category", "responsible", "description", "startedAt", "closedAt", "comments", "solution", "assignmentId", "assignedToMe", "observation"]
+      required: ["id", "subject", "status", "priority", "createdAt", "category", "responsible", "description", "startedAt", "closedAt", "comments", "solution", "assignedToMe", "observation"]
       properties:
         id: { $ref: "#/components/schemas/Id" }
         subject:
@@ -1584,10 +1596,6 @@ components:
         solution:
           oneOf:
             - { $ref: "#/components/schemas/AgentSolution" }
-            - type: "null"
-        assignmentId:
-          oneOf:
-            - { $ref: "#/components/schemas/AssignmentId" }
             - type: "null"
         assignedToMe:
           type: "boolean"
@@ -1637,18 +1645,9 @@ components:
                 type: "null"
           then:
             properties:
-              assignmentId:
-                type: "null"
               assignedToMe:
                 type: "boolean"
                 const: false
-        - if:
-            properties:
-              responsible:
-                type: "object"
-          then:
-            properties:
-              assignmentId: { $ref: "#/components/schemas/AssignmentId" }
       description: "La solución en CLOSED usa el responsable final como autor y closedAt como instante. assignedToMe compara el responsable con el actor autenticado."
     CountsByStatus:
       type: "object"

@@ -1,0 +1,20 @@
+flowchart TB
+    Spa["SPA"] --> Security["Spring Security<br/>Sesión, CSRF y roles"]
+    Security --> MVC["Controladores Spring MVC<br/>DTO, validación y errores"]
+    MVC --> I["Identidad y cuentas<br/>Acceso, perfil y credenciales"]
+    MVC --> C["Catálogo<br/>Categorías activas"]
+    MVC --> T["Incidencias<br/>Cola, atención y cierre"]
+    MVC --> A["Administración<br/>Cuentas y categorías"]
+    MVC --> D["Panel<br/>Recuentos por rol"]
+    A --> I
+    A --> C
+    A -->|"Liberar abiertas al desactivar"| T
+    T -->|"Cuenta técnica activa"| I
+    T -->|"Categoría seleccionable"| C
+    D --> I
+    D --> C
+    D --> T
+    I --> JPA["Repositorios JPA"]
+    C --> JPA
+    T --> JPA
+    JPA --> DB[("PostgreSQL")]

@@ -3,6 +3,7 @@ classDiagram
     note "Los textos ordinarios excluyen U+0000 según §3.3. La credencial se persiste como derivación Argon2id."
 
     class Cuenta {
+        <<Entidad>>
         UUID id
         String identificador
         String nombre
@@ -11,11 +12,13 @@ classDiagram
         String derivacionPHC
     }
     class Categoria {
+        <<Entidad>>
         UUID id
         String nombre
         boolean activa
     }
     class Incidencia {
+        <<Entidad>>
         UUID id
         String asunto
         String descripcion
@@ -28,26 +31,31 @@ classDiagram
         long revisionAsignacion
     }
     class Comentario {
+        <<Entidad>>
         UUID id
         String texto
         Instant instante
     }
     class SolucionDefinitiva {
+        <<Valor>>
         String texto
         Instant instanteIgualACierre
     }
     class Sesion {
+        <<Técnico>>
         bytes32 huella
         Instant creacion
         Instant revocacion
         bytes32 pruebaCsrf
     }
     class LimitacionAcceso {
+        <<Técnico>>
         bytes claveIdentificador
-        InstantArray fallosRecientes
+        List~Instant~ fallosRecientes
         Instant finBloqueo
     }
     class RegistroOperativo {
+        <<Técnico>>
         UUID id
         Instant instante
         TipoEvento tipo

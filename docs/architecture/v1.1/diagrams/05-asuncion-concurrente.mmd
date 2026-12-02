@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor A as Agente A
+    actor B as Agente B
+    participant API as Servicio de incidencias
+    participant DB as PostgreSQL
+
+    A->>API: Consultar detalle
+    API-->>A: NEW libre, versión 0
+    B->>API: Consultar detalle
+    API-->>B: NEW libre, versión 0
+    par Asunción de A
+        A->>API: Asumir con version=0
+        API->>DB: Actualizar si sigue en versión 0
+    and Asunción de B
+        B->>API: Asumir con version=0
+        API->>DB: Actualizar si sigue en versión 0
+    end
+    Note over API,DB: Ejemplo con A como ganador
+    DB-->>API: Commit con A, IN_PROGRESS e inicio
+    API-->>A: 200 con nueva versión
+    DB-->>API: Versión no vigente para B, rollback
+    API-->>B: 409, actualizar el detalle

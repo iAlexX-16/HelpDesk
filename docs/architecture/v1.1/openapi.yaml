@@ -1,0 +1,2040 @@
+# Contrato REST de la línea base arquitectónica DAS v1.1, vigente desde el 02/12/2026.
+openapi: 3.1.1
+info:
+  title: HelpDesk · API REST
+  version: 1.2.0
+  description: Contrato vigente del DAS v1.1, aprobado y congelado el 02/12/2026 mediante SC-03, conforme a la ERS v1.2. API de mismo origen con sesiones HTTP, CSRF de Spring Security y errores uniformes. La versión de la base /api/v1 se conserva.
+servers:
+  - url: /api/v1
+    description: Mismo origen de la aplicación.
+security:
+  - sessionCookie: []
+tags:
+  - name: Identidad
+  - name: Panel
+  - name: Catálogo
+  - name: Solicitante
+  - name: Soporte
+  - name: Administración
+paths:
+  /csrf:
+    get:
+      tags:
+        - Identidad
+      operationId: getCsrf
+      summary: Obtener el token CSRF
+      description: Devuelve el token de Spring Security. Puede establecer una sesión HTTP anónima para proteger el acceso inicial. Si se presenta una sesión marcada como expirada, se aplica primero su invalidación.
+      x-roles: []
+      x-requirements:
+        - RF-01
+        - RF-02
+        - RF-03
+        - RNF-02
+      x-use-cases:
+        - CU-01
+      security: []
+      responses:
+        "200":
+          description: Token utilizable para las mutaciones del mismo origen.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+            Set-Cookie:
+              $ref: "#/components/headers/SessionCookie"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsrfToken"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /session:
+    post:
+      tags:
+        - Identidad
+      operationId: login
+      summary: Iniciar sesión
+      description: Autentica con credenciales válidas de una cuenta activa y habilitada para el acceso. Renueva el identificador de sesión. El rechazo de credenciales, cuenta inactiva, inexistente o bloqueada tiene una respuesta genérica.
+      x-roles: []
+      x-requirements:
+        - RF-01
+        - RF-03
+        - RNF-01
+        - RNF-02
+      x-use-cases:
+        - CU-01
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Acceso confirmado y nuevo identificador de sesión.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+            Set-Cookie:
+              $ref: "#/components/headers/SessionCookie"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/LoginRejected"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags:
+        - Identidad
+      operationId: logout
+      summary: Cerrar la sesión propia
+      description: Invalida la sesión actual, retira su cookie y conserva las demás sesiones de la cuenta.
+      x-roles:
+        - USER
+        - AGENT
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-02
+        - RNF-02
+      x-use-cases:
+        - CU-01
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      responses:
+        "204":
+          description: Sesión actual invalidada.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+            Set-Cookie:
+              $ref: "#/components/headers/ClearCookie"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /me:
+    get:
+      tags:
+        - Identidad
+      operationId: getProfile
+      summary: Consultar el perfil propio
+      description: Devuelve el identificador, nombre vigente y rol de la cuenta autenticada.
+      x-roles:
+        - USER
+        - AGENT
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-05
+      x-use-cases:
+        - CU-01
+        - CU-09
+      responses:
+        "200":
+          description: Identificador, nombre y rol propios.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /me/password:
+    post:
+      tags:
+        - Identidad
+      operationId: changePassword
+      summary: Cambiar la contraseña propia
+      description: Comprueba la contraseña actual con limitación independiente. Si confirma una nueva contraseña distinta, invalida todas las sesiones de la cuenta y retira la cookie actual.
+      x-roles:
+        - USER
+        - AGENT
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-21
+        - RNF-01
+        - RNF-02
+      x-use-cases:
+        - CU-09
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "204":
+          description: Cambio confirmado. Se requiere una nueva autenticación.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+            Set-Cookie:
+              $ref: "#/components/headers/ClearCookie"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Solicitud no permitida, CSRF rechazado o comprobación de contraseña actual rechazada.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                permiso:
+                  value:
+                    code: PROHIBIDO
+                    message: No se permite realizar esta operación.
+                csrf:
+                  value:
+                    code: CSRF_INVALIDO
+                    message: Vuelva a comprobar la sesión antes de repetir la operación.
+                credencialActual:
+                  value:
+                    code: CREDENCIAL_NO_VERIFICADA
+                    message: No ha sido posible verificar la contraseña actual.
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /dashboard:
+    get:
+      tags:
+        - Panel
+      operationId: getDashboard
+      summary: Consultar el panel del rol
+      description: Devuelve recuentos del ámbito autorizado del actor, incluidos los ceros.
+      x-roles:
+        - USER
+        - AGENT
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-22
+        - RNF-03
+      x-use-cases:
+        - CU-10
+      responses:
+        "200":
+          description: Panel para el rol autenticado.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /categories:
+    get:
+      tags:
+        - Catálogo
+      operationId: listActiveCategories
+      summary: Consultar categorías activas
+      description: Devuelve las referencias del catálogo de selección para USER y AGENT.
+      x-roles:
+        - USER
+        - AGENT
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-08
+      x-use-cases:
+        - CU-02
+        - CU-06
+      responses:
+        "200":
+          description: ID y nombre vigente de categorías activas.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryRef"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /me/tickets:
+    get:
+      tags:
+        - Solicitante
+      operationId: listMyTickets
+      summary: Listar incidencias propias
+      description: Devuelve solo las incidencias del solicitante. Orden descendente por creación y ascendente por ID en empates.
+      x-roles:
+        - USER
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-10
+        - RNF-03
+      x-use-cases:
+        - CU-03
+      responses:
+        "200":
+          description: Listado propio.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserTicketSummary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags:
+        - Solicitante
+      operationId: createTicket
+      summary: Registrar una incidencia
+      description: Crea una incidencia NEW del solicitante autenticado con la prioridad elegida y una categoría activa. Una categoría de destino no disponible produce 409.
+      x-roles:
+        - USER
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-09
+      x-use-cases:
+        - CU-02
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTicketRequest"
+      responses:
+        "201":
+          description: Nuevo ticket, con detalle público.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+            Location:
+              $ref: "#/components/headers/CreatedTicketLocation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserTicketDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /me/tickets/{ticketId}:
+    get:
+      tags:
+        - Solicitante
+      operationId: getMyTicket
+      summary: Consultar el detalle de una incidencia propia
+      description: Devuelve el detalle público. Las incidencias ajenas e inexistentes producen el mismo 404.
+      x-roles:
+        - USER
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-11
+        - RNF-03
+      x-use-cases:
+        - CU-03
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+      responses:
+        "200":
+          description: Detalle visible para el solicitante.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserTicketDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /me/tickets/{ticketId}/comments:
+    post:
+      tags:
+        - Solicitante
+      operationId: commentOnMyTicket
+      summary: Comentar una incidencia propia
+      description: Añade un comentario del solicitante a una incidencia propia abierta. Conserva el estado y la asignación.
+      x-roles:
+        - USER
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-12
+        - RF-19.2
+        - RNF-03
+      x-use-cases:
+        - CU-03
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentRequest"
+      responses:
+        "201":
+          description: Comentario público confirmado.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserComment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /support/tickets:
+    get:
+      tags:
+        - Soporte
+      operationId: listSupportTickets
+      summary: Buscar y filtrar la cola común
+      description: Combina los filtros mediante AND. La búsqueda es por ID exacto o subcadena del asunto. Orden descendente por creación y ascendente por ID en empates.
+      x-roles:
+        - AGENT
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-13
+        - RF-15
+        - RNF-03
+      x-use-cases:
+        - CU-06
+      parameters:
+        - $ref: "#/components/parameters/TicketStatus"
+        - $ref: "#/components/parameters/TicketPriority"
+        - $ref: "#/components/parameters/TicketAssignment"
+        - $ref: "#/components/parameters/ExactTicketId"
+        - $ref: "#/components/parameters/TicketSubject"
+      responses:
+        "200":
+          description: Cola técnica de incidencias.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentTicketSummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /support/tickets/{ticketId}:
+    get:
+      tags:
+        - Soporte
+      operationId: getSupportTicket
+      summary: Consultar el detalle técnico
+      description: Devuelve la conversación, autorías, responsable y versión de la incidencia.
+      x-roles:
+        - AGENT
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-14
+        - RNF-03
+      x-use-cases:
+        - CU-06
+        - CU-07
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+      responses:
+        "200":
+          description: Detalle de soporte.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentTicketDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /support/tickets/{ticketId}/comments:
+    post:
+      tags:
+        - Soporte
+      operationId: commentOnSupportTicket
+      summary: Comentar una incidencia de soporte
+      description: Añade un comentario a una incidencia abierta, cualquiera que sea su asignación. Conserva el estado y la asignación.
+      x-roles:
+        - AGENT
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-18
+        - RF-19.2
+      x-use-cases:
+        - CU-07
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentRequest"
+      responses:
+        "201":
+          description: Comentario con autor técnico real.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentComment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /support/tickets/{ticketId}/category:
+    put:
+      tags:
+        - Soporte
+      operationId: reclassifyTicket
+      summary: Cambiar la categoría de una incidencia
+      description: Comprueba apertura y versión. Una nueva categoría debe estar disponible. Mantener la referencia actual en una incidencia abierta conserva sus datos.
+      x-roles:
+        - AGENT
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-16
+      x-use-cases:
+        - CU-06
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+        - $ref: "#/components/parameters/TicketVersion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReclassifyRequest"
+      responses:
+        "200":
+          description: Detalle técnico tras la operación.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentTicketDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /support/tickets/{ticketId}/assignment:
+    post:
+      tags:
+        - Soporte
+      operationId: claimTicket
+      summary: Asumir una incidencia libre
+      description: Asigna al propio AGENT activo una incidencia abierta sin responsable. Si está en NEW, confirma juntos el primer inicio y el paso a IN_PROGRESS.
+      x-roles:
+        - AGENT
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-17
+        - RF-17.1
+        - RF-17.3
+      x-use-cases:
+        - CU-06
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+        - $ref: "#/components/parameters/TicketVersion"
+      responses:
+        "200":
+          description: Detalle técnico tras confirmar la asunción.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentTicketDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags:
+        - Soporte
+      operationId: releaseTicket
+      summary: Liberar una incidencia propia
+      description: El responsable de una incidencia IN_PROGRESS retira su asignación y conserva estado, conversación y primera fecha de atención.
+      x-roles:
+        - AGENT
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-17
+        - RF-17.2
+        - RF-17.3
+      x-use-cases:
+        - CU-06
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+        - $ref: "#/components/parameters/TicketVersion"
+      responses:
+        "200":
+          description: Detalle técnico tras confirmar la liberación.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentTicketDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /support/tickets/{ticketId}/closure:
+    post:
+      tags:
+        - Soporte
+      operationId: closeTicket
+      summary: Registrar la solución y cerrar
+      description: El responsable cierra una incidencia IN_PROGRESS. La solución, la fecha y el estado CLOSED se guardan juntos y se conserva el responsable final.
+      x-roles:
+        - AGENT
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-19
+        - RF-19.1
+        - RF-19.3
+        - RF-19.4
+        - RF-20
+      x-use-cases:
+        - CU-08
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+        - $ref: "#/components/parameters/TicketVersion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloseTicketRequest"
+      responses:
+        "200":
+          description: Detalle técnico de la incidencia cerrada.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentTicketDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /admin/accounts:
+    get:
+      tags:
+        - Administración
+      operationId: listAccounts
+      summary: Consultar cuentas
+      description: Incluye cuentas activas e inactivas con los datos de administración de cuentas.
+      x-roles:
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-07
+      x-use-cases:
+        - CU-04
+      responses:
+        "200":
+          description: Listado administrativo de cuentas.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags:
+        - Administración
+      operationId: createAccount
+      summary: Crear una cuenta
+      description: Crea una cuenta activa con identificador único y rol inmutable. El identificador duplicado produce 409.
+      x-roles:
+        - ADMIN
+      x-requirements:
+        - RF-06
+        - RF-23
+        - RNF-01
+      x-use-cases:
+        - CU-04
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAccountRequest"
+      responses:
+        "201":
+          description: Cuenta activa creada.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /admin/accounts/{accountId}/name:
+    put:
+      tags:
+        - Administración
+      operationId: renameAccount
+      summary: Cambiar el nombre de una cuenta
+      description: Aplica el nombre al registro vigente y conserva el identificador y el rol.
+      x-roles:
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-07
+      x-use-cases:
+        - CU-04
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/AccountId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameRequest"
+      responses:
+        "200":
+          description: Nombre vigente de la cuenta.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /admin/accounts/{accountId}/status:
+    put:
+      tags:
+        - Administración
+      operationId: setAccountStatus
+      summary: Desactivar o reactivar una cuenta
+      description: ADMIN no puede desactivar su propia cuenta ni el último ADMIN activo. Una desactivación invalida las sesiones de la cuenta y libera las incidencias abiertas si es un técnico. Reactivar mantiene retiradas las sesiones y asignaciones.
+      x-roles:
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-07
+        - RNF-02
+      x-use-cases:
+        - CU-04
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/AccountId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusRequest"
+      responses:
+        "200":
+          description: Estado confirmado. Incluye el resultado de mantener el estado vigente.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /admin/accounts/{accountId}/password-reset:
+    post:
+      tags:
+        - Administración
+      operationId: resetAccountPassword
+      summary: Restablecer la contraseña de otra cuenta
+      description: Sustituye la credencial e invalida todas las sesiones afectadas. Conserva las asignaciones del técnico activo. El restablecimiento administrativo de la contraseña propia se rechaza.
+      x-roles:
+        - ADMIN
+      x-requirements:
+        - RF-07
+        - RF-23
+        - RNF-01
+        - RNF-02
+      x-use-cases:
+        - CU-04
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/AccountId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+      responses:
+        "204":
+          description: Restablecimiento confirmado y sesiones afectadas invalidadas.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /admin/categories:
+    get:
+      tags:
+        - Administración
+      operationId: listAdminCategories
+      summary: Consultar todas las categorías
+      description: Incluye categorías activas e inactivas con su estado.
+      x-roles:
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-08
+      x-use-cases:
+        - CU-05
+      responses:
+        "200":
+          description: Catálogo completo.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminCategory"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags:
+        - Administración
+      operationId: createCategory
+      summary: Crear una categoría activa
+      description: Crea una categoría con nombre único, también frente a categorías inactivas.
+      x-roles:
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-08
+      x-use-cases:
+        - CU-05
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCategoryRequest"
+      responses:
+        "201":
+          description: Categoría activa creada.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCategory"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /admin/categories/{categoryId}/name:
+    put:
+      tags:
+        - Administración
+      operationId: renameCategory
+      summary: Cambiar el nombre de una categoría
+      description: Aplica el nombre al registro vigente. Las incidencias conservan la referencia. Un nombre duplicado produce 409.
+      x-roles:
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-08
+      x-use-cases:
+        - CU-05
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/CategoryId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameRequest"
+      responses:
+        "200":
+          description: Nombre vigente de la categoría.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCategory"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /admin/categories/{categoryId}/status:
+    put:
+      tags:
+        - Administración
+      operationId: setCategoryStatus
+      summary: Desactivar o reactivar una categoría
+      description: Cambia la disponibilidad para nuevas selecciones y conserva las referencias existentes. Se protege la última categoría activa.
+      x-roles:
+        - ADMIN
+      x-requirements:
+        - RF-03
+        - RF-04
+        - RF-23
+        - RF-08
+      x-use-cases:
+        - CU-05
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/CategoryId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusRequest"
+      responses:
+        "200":
+          description: Estado vigente de la categoría.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCategory"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: Identificador opaco del contenedor servlet. Cookie host-only de ámbito /api/v1 con HttpOnly, SameSite=Lax y Secure bajo HTTPS.
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+      description: Token de Spring Security obtenido en GET /csrf para la sesión HTTP. Se usa con la cookie del mismo origen en las mutaciones.
+  parameters:
+    TicketId:
+      name: ticketId
+      in: path
+      required: true
+      description: ID de la incidencia.
+      schema:
+        $ref: "#/components/schemas/RequestIdValue"
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      description: ID de la cuenta afectada.
+      schema:
+        $ref: "#/components/schemas/RequestIdValue"
+    CategoryId:
+      name: categoryId
+      in: path
+      required: true
+      description: ID de la categoría afectada.
+      schema:
+        $ref: "#/components/schemas/RequestIdValue"
+    TicketStatus:
+      name: status
+      in: query
+      description: Filtra por estado.
+      schema:
+        $ref: "#/components/schemas/TicketStatus"
+    TicketPriority:
+      name: priority
+      in: query
+      description: Filtra por prioridad.
+      schema:
+        $ref: "#/components/schemas/Priority"
+    TicketAssignment:
+      name: assignment
+      in: query
+      description: Modo de asignación de la cola. MINE usa el responsable actual o final del actor. UNASSIGNED selecciona incidencias sin responsable.
+      schema:
+        type: string
+        enum:
+          - ALL
+          - UNASSIGNED
+          - MINE
+        default: ALL
+    ExactTicketId:
+      name: id
+      in: query
+      description: UUID exacto. Excluye subject.
+      schema:
+        $ref: "#/components/schemas/RequestIdValue"
+    TicketSubject:
+      name: subject
+      in: query
+      description: Subcadena literal de 1–120 puntos de código, sin distinguir mayúsculas. Se comprueba su longitud en la entrada y después de recortar. Este filtro es excluyente con id.
+      schema:
+        $ref: "#/components/schemas/OrdinaryText"
+        minLength: 1
+        maxLength: 120
+    TicketVersion:
+      name: version
+      in: query
+      required: true
+      description: Versión numérica del detalle técnico que se está editando. Una versión obsoleta puede producir 409. El servidor comprueba los permisos y las reglas de negocio.
+      schema:
+        $ref: "#/components/schemas/Version"
+  headers:
+    NoStore:
+      description: La respuesta no se almacena en caché.
+      schema:
+        type: string
+        const: no-store
+    SessionCookie:
+      description: Establece JSESSIONID de ámbito /api/v1, host-only, HttpOnly y SameSite=Lax. Secure bajo HTTPS. Su vigencia sigue la sesión del contenedor.
+      schema:
+        type: string
+    ClearCookie:
+      description: Retira JSESSIONID mediante una cookie del mismo ámbito con Max-Age=0.
+      schema:
+        type: string
+    CreatedTicketLocation:
+      description: Ruta relativa del detalle del nuevo ticket, visible para su propietario.
+      schema:
+        type: string
+        format: uri-reference
+        pattern: ^/api/v1/me/tickets/[0-9a-f-]{36}$
+  responses:
+    BadRequest:
+      description: Petición o datos inválidos.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/NoStore"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            code: DATOS_INVALIDOS
+            message: Revise los datos de la petición.
+    Unauthorized:
+      description: Sesión autenticada ausente, expirada o inválida.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/NoStore"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            code: NO_AUTENTICADO
+            message: Se requiere iniciar sesión.
+    LoginRejected:
+      description: Acceso rechazado de forma genérica.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/NoStore"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            code: CREDENCIALES_INVALIDAS
+            message: No ha sido posible iniciar sesión.
+    Forbidden:
+      description: Operación no autorizada o control de seguridad rechazado.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/NoStore"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            permiso:
+              value:
+                code: PROHIBIDO
+                message: No se permite realizar esta operación.
+            csrf:
+              value:
+                code: CSRF_INVALIDO
+                message: Vuelva a comprobar la sesión antes de repetir la operación.
+    NotFound:
+      description: Recurso inexistente o no visible.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/NoStore"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            code: NO_ENCONTRADO
+            message: Recurso no encontrado.
+    Conflict:
+      description: Conflicto con el estado del recurso, una regla de negocio o una versión obsoleta.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/NoStore"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            code: CONFLICTO
+            message: La operación no se puede aplicar al estado actual.
+    InternalError:
+      description: Error interno genérico.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/NoStore"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            code: ERROR_INTERNO
+            message: No ha sido posible completar la operación.
+  schemas:
+    Id:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      description: UUID canónico en minúsculas.
+    RequestIdValue:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      description: UUID completo con guiones. Se admiten ambas grafías hexadecimales.
+    UtcInstant:
+      type: string
+      format: date-time
+      pattern: Z$
+      examples:
+        - 2026-12-02T10:15:30Z
+      description: Instante en UTC con sufijo Z. Se permite una fracción de segundo.
+    Role:
+      type: string
+      enum:
+        - USER
+        - AGENT
+        - ADMIN
+    TicketStatus:
+      type: string
+      enum:
+        - NEW
+        - IN_PROGRESS
+        - CLOSED
+    Priority:
+      type: string
+      enum:
+        - BAJA
+        - NORMAL
+        - ALTA
+        - CRÍTICA
+    OrdinaryText:
+      type: string
+      pattern: ^[^\u0000]*$
+      description: Texto Unicode de negocio. El servidor valida el dominio antes de usarlo y aplica el recorte de los espacios, tabulaciones y saltos de línea exteriores cuando corresponda.
+    DisplayName:
+      $ref: "#/components/schemas/OrdinaryText"
+      minLength: 1
+      maxLength: 120
+      description: Nombre vigente, recortado y con su grafía de presentación.
+    InputName:
+      $ref: "#/components/schemas/OrdinaryText"
+      minLength: 1
+      maxLength: 120
+      description: Nombre de 1–120 puntos de código antes y después del recorte de los extremos.
+    Identifier:
+      type: string
+      minLength: 3
+      maxLength: 64
+      pattern: ^[A-Za-z0-9._-]+$
+      description: Identificador ASCII de acceso. Se muestra con su grafía almacenada y se compara sin distinguir mayúsculas.
+    Password:
+      $ref: "#/components/schemas/OrdinaryText"
+      minLength: 15
+      maxLength: 128
+      format: password
+      writeOnly: true
+      description: Contraseña de 15–128 puntos de código, con algún carácter distinto de espacio en blanco. La secuencia se verifica íntegra, incluidos los espacios exteriores.
+    CsrfToken:
+      type: object
+      additionalProperties: false
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          minLength: 1
+          description: Token de Spring Security que se envía en X-CSRF-TOKEN. Se vuelve a solicitar tras el acceso o la salida.
+    Profile:
+      type: object
+      additionalProperties: false
+      required:
+        - identifier
+        - name
+        - role
+      properties:
+        identifier:
+          $ref: "#/components/schemas/Identifier"
+        name:
+          $ref: "#/components/schemas/DisplayName"
+        role:
+          $ref: "#/components/schemas/Role"
+    CategoryRef:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          $ref: "#/components/schemas/DisplayName"
+    PersonRef:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          $ref: "#/components/schemas/DisplayName"
+    Account:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - identifier
+        - name
+        - role
+        - active
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        identifier:
+          $ref: "#/components/schemas/Identifier"
+        name:
+          $ref: "#/components/schemas/DisplayName"
+        role:
+          $ref: "#/components/schemas/Role"
+        active:
+          type: boolean
+    AdminCategory:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - active
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          $ref: "#/components/schemas/DisplayName"
+        active:
+          type: boolean
+    UserComment:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - text
+        - at
+        - author
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        text:
+          $ref: "#/components/schemas/OrdinaryText"
+          minLength: 1
+          maxLength: 2000
+        at:
+          $ref: "#/components/schemas/UtcInstant"
+        author:
+          type: string
+          enum:
+            - Solicitante
+            - Soporte
+    AgentComment:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - text
+        - at
+        - author
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        text:
+          $ref: "#/components/schemas/OrdinaryText"
+          minLength: 1
+          maxLength: 2000
+        at:
+          $ref: "#/components/schemas/UtcInstant"
+        author:
+          $ref: "#/components/schemas/PersonRef"
+    UserSolution:
+      type: object
+      additionalProperties: false
+      required:
+        - text
+        - author
+      properties:
+        text:
+          $ref: "#/components/schemas/OrdinaryText"
+          minLength: 10
+          maxLength: 2000
+        author:
+          type: string
+          const: Soporte
+    AgentSolution:
+      type: object
+      additionalProperties: false
+      required:
+        - text
+        - at
+        - author
+      properties:
+        text:
+          $ref: "#/components/schemas/OrdinaryText"
+          minLength: 10
+          maxLength: 2000
+        at:
+          $ref: "#/components/schemas/UtcInstant"
+        author:
+          $ref: "#/components/schemas/PersonRef"
+    UserTicketSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - subject
+        - status
+        - priority
+        - createdAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        subject:
+          $ref: "#/components/schemas/OrdinaryText"
+          minLength: 10
+          maxLength: 120
+        status:
+          $ref: "#/components/schemas/TicketStatus"
+        priority:
+          $ref: "#/components/schemas/Priority"
+        createdAt:
+          $ref: "#/components/schemas/UtcInstant"
+    AgentTicketSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - subject
+        - status
+        - priority
+        - createdAt
+        - category
+        - responsible
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        subject:
+          $ref: "#/components/schemas/OrdinaryText"
+          minLength: 10
+          maxLength: 120
+        status:
+          $ref: "#/components/schemas/TicketStatus"
+        priority:
+          $ref: "#/components/schemas/Priority"
+        createdAt:
+          $ref: "#/components/schemas/UtcInstant"
+        category:
+          $ref: "#/components/schemas/CategoryRef"
+        responsible:
+          oneOf:
+            - $ref: "#/components/schemas/PersonRef"
+            - type: "null"
+    UserTicketDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - subject
+        - status
+        - priority
+        - createdAt
+        - description
+        - category
+        - startedAt
+        - closedAt
+        - comments
+        - solution
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        subject:
+          $ref: "#/components/schemas/OrdinaryText"
+          minLength: 10
+          maxLength: 120
+        status:
+          $ref: "#/components/schemas/TicketStatus"
+        priority:
+          $ref: "#/components/schemas/Priority"
+        createdAt:
+          $ref: "#/components/schemas/UtcInstant"
+        description:
+          $ref: "#/components/schemas/OrdinaryText"
+          minLength: 20
+          maxLength: 5000
+        category:
+          $ref: "#/components/schemas/CategoryRef"
+        startedAt:
+          oneOf:
+            - $ref: "#/components/schemas/UtcInstant"
+            - type: "null"
+        closedAt:
+          oneOf:
+            - $ref: "#/components/schemas/UtcInstant"
+            - type: "null"
+        comments:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserComment"
+        solution:
+          oneOf:
+            - $ref: "#/components/schemas/UserSolution"
+            - type: "null"
+    AgentTicketDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - subject
+        - status
+        - priority
+        - createdAt
+        - category
+        - responsible
+        - description
+        - startedAt
+        - closedAt
+        - comments
+        - solution
+        - assignedToMe
+        - version
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        subject:
+          $ref: "#/components/schemas/OrdinaryText"
+          minLength: 10
+          maxLength: 120
+        status:
+          $ref: "#/components/schemas/TicketStatus"
+        priority:
+          $ref: "#/components/schemas/Priority"
+        createdAt:
+          $ref: "#/components/schemas/UtcInstant"
+        category:
+          $ref: "#/components/schemas/CategoryRef"
+        responsible:
+          oneOf:
+            - $ref: "#/components/schemas/PersonRef"
+            - type: "null"
+        description:
+          $ref: "#/components/schemas/OrdinaryText"
+          minLength: 20
+          maxLength: 5000
+        startedAt:
+          oneOf:
+            - $ref: "#/components/schemas/UtcInstant"
+            - type: "null"
+        closedAt:
+          oneOf:
+            - $ref: "#/components/schemas/UtcInstant"
+            - type: "null"
+        comments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentComment"
+        solution:
+          oneOf:
+            - $ref: "#/components/schemas/AgentSolution"
+            - type: "null"
+        assignedToMe:
+          type: boolean
+        version:
+          $ref: "#/components/schemas/Version"
+          readOnly: true
+      description: La solución en CLOSED usa el responsable final como autor y closedAt como instante. assignedToMe compara el responsable con el actor autenticado.
+    CountsByStatus:
+      type: object
+      additionalProperties: false
+      required:
+        - NEW
+        - IN_PROGRESS
+        - CLOSED
+      properties:
+        NEW:
+          type: integer
+          minimum: 0
+        IN_PROGRESS:
+          type: integer
+          minimum: 0
+        CLOSED:
+          type: integer
+          minimum: 0
+    CountsByRole:
+      type: object
+      additionalProperties: false
+      required:
+        - USER
+        - AGENT
+        - ADMIN
+      properties:
+        USER:
+          type: integer
+          minimum: 0
+        AGENT:
+          type: integer
+          minimum: 0
+        ADMIN:
+          type: integer
+          minimum: 0
+    UserDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - role
+        - total
+        - byStatus
+      properties:
+        role:
+          type: string
+          const: USER
+        total:
+          type: integer
+          minimum: 0
+        byStatus:
+          $ref: "#/components/schemas/CountsByStatus"
+    AgentDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - role
+        - total
+        - byStatus
+        - unassignedOpen
+        - mineOpen
+      properties:
+        role:
+          type: string
+          const: AGENT
+        total:
+          type: integer
+          minimum: 0
+        byStatus:
+          $ref: "#/components/schemas/CountsByStatus"
+        unassignedOpen:
+          type: integer
+          minimum: 0
+        mineOpen:
+          type: integer
+          minimum: 0
+    AdminDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - role
+        - accounts
+        - categories
+      properties:
+        role:
+          type: string
+          const: ADMIN
+        accounts:
+          type: object
+          additionalProperties: false
+          required:
+            - active
+            - inactive
+            - byRole
+          properties:
+            active:
+              type: integer
+              minimum: 0
+            inactive:
+              type: integer
+              minimum: 0
+            byRole:
+              $ref: "#/components/schemas/CountsByRole"
+        categories:
+          type: object
+          additionalProperties: false
+          required:
+            - active
+            - inactive
+          properties:
+            active:
+              type: integer
+              minimum: 0
+            inactive:
+              type: integer
+              minimum: 0
+    Dashboard:
+      oneOf:
+        - $ref: "#/components/schemas/UserDashboard"
+        - $ref: "#/components/schemas/AgentDashboard"
+        - $ref: "#/components/schemas/AdminDashboard"
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - identifier
+        - password
+      properties:
+        identifier:
+          $ref: "#/components/schemas/Identifier"
+        password:
+          $ref: "#/components/schemas/Password"
+    ChangePasswordRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - currentPassword
+        - newPassword
+      properties:
+        currentPassword:
+          $ref: "#/components/schemas/Password"
+        newPassword:
+          $ref: "#/components/schemas/Password"
+    ResetPasswordRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - newPassword
+      properties:
+        newPassword:
+          $ref: "#/components/schemas/Password"
+    CreateAccountRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - identifier
+        - name
+        - role
+        - password
+      properties:
+        identifier:
+          $ref: "#/components/schemas/Identifier"
+        name:
+          $ref: "#/components/schemas/InputName"
+        role:
+          $ref: "#/components/schemas/Role"
+        password:
+          $ref: "#/components/schemas/Password"
+    CreateCategoryRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          $ref: "#/components/schemas/InputName"
+    RenameRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          $ref: "#/components/schemas/InputName"
+    StatusRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - active
+      properties:
+        active:
+          type: boolean
+    CreateTicketRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - subject
+        - description
+        - categoryId
+        - priority
+      properties:
+        subject:
+          $ref: "#/components/schemas/OrdinaryText"
+          description: Asunto de 10–120 puntos de código antes y después del recorte de los extremos.
+          minLength: 10
+          maxLength: 120
+        description:
+          $ref: "#/components/schemas/OrdinaryText"
+          description: Descripción de 20–5.000 puntos de código antes y después del recorte de los extremos.
+          minLength: 20
+          maxLength: 5000
+        categoryId:
+          $ref: "#/components/schemas/RequestIdValue"
+        priority:
+          $ref: "#/components/schemas/Priority"
+    CommentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - text
+      properties:
+        text:
+          $ref: "#/components/schemas/OrdinaryText"
+          description: Comentario de 1–2.000 puntos de código antes y después del recorte de los extremos.
+          minLength: 1
+          maxLength: 2000
+    ReclassifyRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - categoryId
+      properties:
+        categoryId:
+          $ref: "#/components/schemas/RequestIdValue"
+    CloseTicketRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - solution
+      properties:
+        solution:
+          $ref: "#/components/schemas/OrdinaryText"
+          description: Solución definitiva de 10–2.000 puntos de código antes y después del recorte de los extremos.
+          minLength: 10
+          maxLength: 2000
+    FieldError:
+      type: object
+      additionalProperties: false
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - DATOS_INVALIDOS
+            - NO_AUTENTICADO
+            - CREDENCIALES_INVALIDAS
+            - PROHIBIDO
+            - CSRF_INVALIDO
+            - CREDENCIAL_NO_VERIFICADA
+            - NO_ENCONTRADO
+            - CONFLICTO
+            - ERROR_INTERNO
+        message:
+          type: string
+          minLength: 1
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldError"
+          minItems: 1
+          description: Información opcional de campos corregibles, sin incluir valores recibidos.
+    Version:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 2147483647
+      description: Versión de la incidencia utilizada para identificar acciones obsoletas.

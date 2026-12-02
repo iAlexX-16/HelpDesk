@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> NEW: Crear
+    NEW --> NEW: Comentar o clasificar
+    NEW --> IN_PROGRESS: Asumir
+    IN_PROGRESS --> IN_PROGRESS: Comentar, clasificar, liberar, asumir si libre o desactivar responsable
+    IN_PROGRESS --> CLOSED: Resolver y cerrar

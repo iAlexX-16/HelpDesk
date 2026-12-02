@@ -17,16 +17,23 @@ sequenceDiagram
     else Cambio propio se evalúa primero
         User->>Svc: Presentar actual y nueva
         Svc->>DB: Exclusivo, sesión vigente y limitación compartida
-        alt Actual correcta y nueva válida y distinta
+        alt Bloqueo activo antes de comprobar la actual
+            Svc->>DB: Conservar contador y límite y registrar denegación
+            DB-->>Svc: COMMIT
+            Svc-->>User: 403 ACCESO_BLOQUEADO
+        else Actual correcta y nueva válida y distinta
             Svc->>DB: Limpiar contador, escribir derivación, revocar y auditar
             DB-->>Svc: COMMIT
             Svc-->>User: 204 y retirada de cookie
             Note over Admin,DB: El ADMIN con sesión independiente puede restablecer después
-        else Actual incorrecta con acceso evaluable
+        else Actual incorrecta con acceso evaluable, incluido quinto fallo
             Svc->>DB: Confirmar fallo, posible bloqueo y evento
-            Svc-->>User: 422 de credencial actual
-        else Actual correcta y nueva inválida
-            Svc->>DB: Confirmar solo limpieza de contador y evento
-            Svc-->>User: 422 de datos
+            DB-->>Svc: COMMIT
+            Svc-->>User: 422 CREDENCIAL_ACTUAL_INVALIDA
+        else Actual correcta y nueva inválida o igual a la vigente
+            Svc->>DB: Limpiar contador y registrar denegación
+            Note over Svc,DB: Se conservan la credencial vigente y las sesiones
+            DB-->>Svc: COMMIT y liberación del guardián
+            Svc-->>User: 422 DATOS_INVALIDOS
         end
     end
